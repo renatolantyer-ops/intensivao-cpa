@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4fd1">
+<title>Intensivão CPA · app de estudo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>
+/* Mesmo caderno do site: papel, tinta azul, marca-texto, margem vermelha. Feito para o celular, um dedo só. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf7,#121a2b);--paper:light-dark(#ffffff,#18223a);--ink:light-dark(#1b2440,#e8ecf6);--soft:light-dark(#566079,#a9b3c9);
+--pen:light-dark(#1f4fd1,#8fb0ff);--hl:light-dark(#ffe94d,#d9bf1f);--hlink:#1b2440;--margin:light-dark(#d2463b,#ff7d72);--rule:light-dark(#dfe6f2,#26314d);--ok:light-dark(#1d8a4e,#5fd394);
+--M:light-dark(#1f4fd1,#8fb0ff);--C:light-dark(#1d8a4e,#5fd394);--L:light-dark(#a8338f,#f08ad8);--H:light-dark(#a35f00,#ffb84d);--X:light-dark(#566079,#a9b3c9)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--pen);text-underline-offset:3px}
+button{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.15;margin:0 0 .35em;text-wrap:balance}
+h1{font-size:26px}h2{font-size:21px}h3{font-size:17px}
+.hand{font-family:Kalam,cursive;color:var(--margin);font-weight:700}
+.small{font-size:14px;color:var(--soft)}
+.mark{background:linear-gradient(transparent 55%,var(--hl) 55%);padding:0 .12em;color:inherit}
+#app,.page{max-width:560px;margin:0 auto;padding:18px 16px calc(92px + env(safe-area-inset-bottom))}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:16px;margin:12px 0}
+.card.hero{border:2px solid var(--pen)}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+.bar{height:10px;background:var(--rule);border-radius:9px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.cM{color:var(--M)}.cC{color:var(--C)}.cL{color:var(--L)}.cH{color:var(--H)}.cX{color:var(--X)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:12px;border:0;background:var(--pen);color:var(--paper);font-weight:600;font-size:17px;padding:10px 16px;text-decoration:none;cursor:pointer;text-align:center}
+.btn.ghost{background:transparent;color:var(--pen);border:2px solid var(--pen)}
+.btn.soft{background:var(--rule);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn+.btn{margin-top:10px}
+.linkbtn{background:none;border:0;color:var(--pen);text-decoration:underline;padding:8px 0;cursor:pointer;font-size:15px;min-height:44px}
+/* tarefas */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.task{position:relative;display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;min-height:64px}
+.task .ck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--rule);display:grid;place-items:center;font-size:15px;font-weight:700}
+.task.done .ck{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+.task.done .tt{color:var(--soft)}
+.task .tt{font-weight:600;display:block}
+.task .ts{font-size:13px;color:var(--soft);display:block}
+.task .go{color:var(--soft);font-size:20px}
+.task.next{border:2px solid var(--pen)}
+/* barra de abas */
+nav.tabbar{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--paper);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav.tabbar button{flex:1;max-width:140px;border:0;background:none;color:var(--soft);font-size:12px;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px;cursor:pointer}
+nav.tabbar button[aria-current=page]{color:var(--pen);font-weight:700}
+nav.tabbar svg{width:24px;height:24px}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--margin);color:#fff;font-size:12px;font-weight:700}
+/* tela de tarefa */
+#view{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;overscroll-behavior:contain;display:none}
+#view.on{display:block}
+.vhead{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--rule);z-index:2}
+.vhead .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px}
+.back{border:0;background:none;font-size:26px;line-height:1;width:44px;height:44px;border-radius:10px;cursor:pointer;color:var(--pen)}
+.vhead b{font-size:16px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* questões */
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.dots button{width:34px;height:34px;border-radius:50%;border:2px solid var(--rule);background:var(--paper);font-size:13px;font-weight:600;cursor:pointer;padding:0}
+.dots button.ok{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+.dots button.no{background:var(--margin);border-color:var(--margin);color:#fff}
+.dots button.cur{outline:3px solid var(--pen);outline-offset:1px}
+.qt{margin:0 0 12px;font-size:17px}
+.qt blockquote{margin:10px 0;padding:10px 12px;border-left:3px solid var(--margin);background:var(--bg);border-radius:0 8px 8px 0}
+.qt .tw{overflow-x:auto;margin:10px 0}.qt table{border-collapse:collapse;font-size:14px}.qt th,.qt td{border:1px solid var(--rule);padding:5px 7px;text-align:left}.qt th{background:var(--bg)}
+.op{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--paper);border:2px solid var(--rule);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;min-height:52px;font-size:16px}
+.op b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--rule);font-size:14px}
+.op[disabled]{cursor:default}
+.op.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--paper))}.op.right b{background:var(--ok);color:var(--paper)}
+.op.wrong{border-color:var(--margin);background:color-mix(in srgb,var(--margin) 10%,var(--paper))}.op.wrong b{background:var(--margin);color:#fff}
+.fb{border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--paper);border:1px solid var(--rule)}
+.fb .ok{color:var(--ok)}.fb .no{color:var(--margin)}
+.nav2{display:flex;gap:10px;margin-top:14px}.nav2 .btn{margin:0}
+.aula{border-left:4px solid var(--hl);padding-left:12px;margin:10px 0}
+.aula a.btn{margin-top:8px}
+details.tp summary{cursor:pointer;color:var(--pen);font-weight:600;min-height:44px;display:flex;align-items:center}
+details.tp ul{margin:4px 0 8px;padding-left:20px}
+.score{font-family:Kalam,cursive;font-size:44px;color:var(--pen);line-height:1}
+.sim{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;margin:10px 0}.sim .r{display:flex;align-items:center;gap:4px}.sim .n{width:24px;font-weight:700;text-align:right;margin-right:4px;font-size:14px}.sim button{flex:1;min-width:0;height:40px;border-radius:9px;border:2px solid var(--rule);background:var(--paper);color:inherit;font:inherit;font-weight:700;cursor:pointer;padding:0}.sim button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.sim .r.ok button.on{background:var(--ok);border-color:var(--ok)}.sim .r.no button.on{background:var(--margin);border-color:var(--margin)}.sim .r.no button.gab{border-color:var(--ok);color:var(--ok)}.sim button.ns{flex:1.6;font-size:13px;font-weight:600}.sim button.ns.on{background:var(--pen);border-color:var(--pen)}
+.calm{background:color-mix(in srgb,var(--pen) 9%,transparent);border-radius:12px;padding:12px 14px;margin:12px 0}.calm p{margin:4px 0 0}
+.tri{display:flex;gap:8px;margin:10px 0 0}.tri div{flex:1;text-align:center;border:2px solid var(--rule);border-radius:12px;padding:8px 4px}.tri b{display:block;font-size:24px}.tri span{font-size:13px}
+.grow{margin:14px 0}.spark{display:flex;align-items:flex-end;gap:5px;height:56px;position:relative;border-bottom:2px solid var(--rule);margin:6px 0 4px}.spark:after{content:'';position:absolute;left:0;right:0;bottom:50%;border-top:1px dashed var(--margin);opacity:.7}.spark i{flex:1;max-width:26px;background:var(--pen);border-radius:5px 5px 0 0;min-height:3px}.spark i.st{background:color-mix(in srgb,var(--pen) 35%,transparent)}
+.chkline{display:flex;gap:12px;align-items:center;padding:10px 0;min-height:48px;cursor:pointer}
+.chkline input{width:24px;height:24px;flex:none;accent-color:var(--ok)}
+textarea,input[type=number],input[type=date]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:2px solid var(--rule);border-radius:10px;padding:10px 12px}
+textarea{min-height:110px;resize:vertical}
+.num{display:flex;align-items:center;gap:10px}.num button{flex:none;width:52px;height:52px;border-radius:12px;border:2px solid var(--rule);background:var(--paper);font-size:24px;cursor:pointer}.num input{text-align:center;font-size:22px;font-weight:700}
+/* plano */
+.wk{margin:16px 0 6px}
+.wk h2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.day{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:none;padding:10px 4px;cursor:pointer;min-height:56px}
+.day .dd{flex:none;width:58px;font-size:13px;color:var(--soft);line-height:1.2}
+.day .dd b{display:block;font-size:18px;color:var(--ink)}
+.day .pips{display:flex;gap:4px;flex-wrap:wrap}
+.pip{width:12px;height:12px;border-radius:50%;border:2px solid currentColor}
+.pip.f{background:currentColor}
+.day.rest{cursor:default;opacity:.7}
+.day.today{background:color-mix(in srgb,var(--hl) 22%,transparent);border-radius:10px}
+/* progresso */
+.stat{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;margin:10px 0}
+.stat .bar{margin:0}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:24px;line-height:1.1}
+.kpi span{font-size:12px;color:var(--soft)}
+table.sc{width:100%;border-collapse:collapse;font-size:14px}table.sc td,table.sc th{padding:6px 4px;border-bottom:1px solid var(--rule);text-align:left}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:15px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Intensivão">
+<style>
+#inst{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:50;display:none;gap:10px;align-items:center;background:#1f4fd1;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px #0004;font:15px/1.35 Lexend,system-ui,sans-serif}
+#inst.on{display:flex}#inst span{flex:1}
+#inst button{border:0;border-radius:10px;padding:9px 12px;font:600 15px Lexend,system-ui,sans-serif;cursor:pointer}
+#inst .y{background:#ffe94d;color:#1b2440}#inst .n{background:transparent;color:#fff;padding:9px 6px}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<section id="view" role="dialog" aria-modal="true" aria-labelledby="vtitle"></section>
+<nav class="tabbar" aria-label="Seções do app">
+  <button data-tab="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoje</button>
+  <button data-tab="plano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plano</button>
+  <button data-tab="erros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/></svg><span>Erros <span id="errbadge"></span></span></button>
+  <button data-tab="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progresso</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// Aulas e questões de Matemática. Cada bloco segue a ordem dos grupos de C['Matemática'] no index.html.
+// a: [id do YouTube, título, canal, duração]  q: [enunciado, [A,B,C,D], índice da certa, explicação]
+window.Q=window.Q||{};
+Q['Matemática']=[
+{a:[["BWFnqKYxgMo","Frações: aprenda em 11 minutos","Dicasdemat Sandro Curió","11 min"],["19ksgzttJ_4","As operações com números decimais","Gis com Giz","9 min"]],
+q:[
+["Numa cidade do sul do país, a temperatura às 6h era de −3 °C. Às 14h, o termômetro marcava 9 °C. Quantos graus a temperatura subiu nesse período?",["6 °C","9 °C","12 °C","3 °C"],2,"De −3 até 0 são 3 graus, e de 0 até 9 são mais 9: 3 + 9 = 12. Na conta: 9 − (−3) = 12."],
+["Uma pizza foi cortada em 8 pedaços iguais. Ana comeu 3 pedaços e Bia comeu 2. Que fração da pizza sobrou?",["3/8","5/8","2/8","1/2"],0,"Foram comidos 3 + 2 = 5 pedaços de 8. Sobraram 8 − 5 = 3 pedaços, ou seja, 3/8."],
+["Em uma papelaria, um caderno custa R$ 12,90 e uma caneta, R$ 3,45. Quem compra os dois e paga com uma nota de R$ 20,00 recebe de troco:",["R$ 4,55","R$ 3,65","R$ 4,65","R$ 3,55"],1,"12,90 + 3,45 = 16,35. Troco: 20,00 − 16,35 = 3,65."],
+["Uma criança teve a temperatura medida quatro vezes num dia: 37,5 °C, 37,05 °C, 37,48 °C e 37,8 °C. O médico explicou que há febre a partir de 37,5 °C. Quantas dessas medidas indicam febre?",["1","2","3","4"],1,"Escreva todas com duas casas depois da vírgula: 37,50 (sim, é o limite), 37,05 (não), 37,48 (não) e 37,80 (sim). São 2. Cuidado: 37,48 parece maior que 37,5 por ter mais algarismos, mas 48 centésimos é menos que 50 centésimos."],
+["Cada ônibus de uma empresa leva 42 passageiros sentados. Para levar 320 alunos em uma excursão, todos sentados, qual é o menor número de ônibus necessário?",["7","7,6","9","8"],3,"320 ÷ 42 ≈ 7,6. Com 7 ônibus cabem só 294 alunos; então é preciso um 8º ônibus. Não existe “0,6 ônibus”."],
+["Num concurso de bolos, João usou 3/4 de um pacote de farinha e Pedro usou 2/3 de um pacote igual. Quem usou mais farinha e quanto a mais?",["João, 1/12 do pacote a mais","Pedro, 1/12 do pacote a mais","João, 1/7 do pacote a mais","Os dois usaram a mesma quantidade"],0,"Com o mesmo denominador: 3/4 = 9/12 e 2/3 = 8/12. João usou 9/12 − 8/12 = 1/12 a mais."],
+["Marta comprou três produtos: R$ 19,90, R$ 30,10 e R$ 48,95. Sem fazer a conta exata, qual valor está mais perto do total?",["R$ 80,00","R$ 90,00","R$ 100,00","R$ 120,00"],2,"Arredondando: 20 + 30 + 49 ≈ 99. O total exato é R$ 98,95, bem perto de R$ 100,00."],
+["Uma conta bancária tinha saldo de R$ 150,00. Foi feito um saque de R$ 200,00 (usando o cheque especial) e depois um depósito de R$ 80,00. O saldo final ficou:",["−R$ 50,00","R$ 130,00","R$ 30,00","−R$ 130,00"],2,"150 − 200 = −50 (saldo negativo). Depois −50 + 80 = 30. Saldo final: R$ 30,00."],
+["Numa corrida de 100 metros, os tempos das quatro primeiras atletas foram: Lia, 12,08 s; Bia, 12,8 s; Rosa, 12,18 s; Duda, 12,1 s. Quem venceu a corrida, isto é, fez o menor tempo?",["Duda","Bia","Rosa","Lia"],3,"Com duas casas: Lia 12,08; Bia 12,80; Rosa 12,18; Duda 12,10. O menor é 12,08, de Lia. Bia fez o pior tempo, embora 12,8 pareça “pequeno”."],
+["Uma família gasta 3/4 de um botijão de gás por mês. Quantos botijões ela gasta em 6 meses?",["4 botijões","4 botijões e meio","5 botijões","18 botijões"],1,"6 × 3/4 = 18/4 = 4,5. Outro jeito: em 4 meses gasta 3 botijões (4 × 3/4); em mais 2 meses gasta mais um e meio. Total: 4 e meio."]
+]},
+{a:[["nAvqZSglTmA","Ângulos: o que são e os tipos","Gis com Giz","16 min"],["Ka3GluTldeY","Classificação dos triângulos","Gis com Giz","13 min"]],
+q:[
+["Num mapa quadriculado, o posto de saúde fica na coluna B, linha 3, e a escola fica na coluna E, linha 3. Cada quadrado do mapa equivale a um quarteirão. Indo pela mesma rua, quantos quarteirões separam o posto da escola?",["2","3","4","5"],1,"Da coluna B até a E são 3 passos: B→C, C→D, D→E. Como estão na mesma linha, são 3 quarteirões."],
+["De manhã, Rui fica de frente para o lado onde o Sol nasce (o leste). O que fica à esquerda dele?",["O sul","O oeste","O leste","O norte"],3,"De frente para o leste, o oeste fica às costas, o norte à esquerda e o sul à direita."],
+["Uma fábrica de embalagens recorta em papelão um molde formado por um quadrado no meio e quatro triângulos iguais, um encostado em cada lado do quadrado. Depois de dobrado, o molde forma uma embalagem com a forma de:",["pirâmide de base quadrada","cubo","prisma de base triangular","cone"],0,"O quadrado vira a base, e os quatro triângulos sobem e se encontram num ponto: é uma pirâmide de base quadrada. Um cubo precisaria de seis quadrados."],
+["Um artesão vai colar uma fita colorida em cada aresta de uma caixa em forma de cubo e um botão em cada vértice. Quantos pedaços de fita e quantos botões ele vai usar?",["6 fitas e 8 botões","12 fitas e 8 botões","8 fitas e 12 botões","12 fitas e 6 botões"],1,"O cubo tem 12 arestas (as linhas onde duas faces se encontram) e 8 vértices (os cantos). O número 6 é o de faces."],
+["Uma placa de trânsito tem a forma de um triângulo com os três lados medindo 60 cm. Outra placa é um triângulo com lados de 60 cm, 60 cm e 40 cm. É correto afirmar que:",["as duas placas são triângulos equiláteros","a primeira é um triângulo equilátero e a segunda, isósceles","a primeira é isósceles e a segunda, escaleno","as duas placas são triângulos escalenos"],1,"Três lados iguais: equilátero. Dois lados iguais (60 e 60) e um diferente: isósceles. Escaleno tem os três lados diferentes."],
+["Em um triângulo, dois ângulos medem 50° e 60°. Quanto mede o terceiro ângulo?",["60°","70°","80°","90°"],1,"A soma dos ângulos de qualquer triângulo é 180°. 180 − 50 − 60 = 70°."],
+["Para que um portão de madeira retangular não entorte com o tempo, o marceneiro prega uma ripa na diagonal. Isso funciona porque:",["o triângulo não muda de forma se os lados não mudarem de tamanho","a diagonal deixa o portão mais leve","o quadrado é mais firme que o triângulo","a ripa aumenta a área do portão"],0,"A diagonal divide o retângulo em dois triângulos. O triângulo é uma figura rígida: com os lados fixos, ele não se deforma."],
+["Na planta de um bairro, a Rua das Flores e a Rua do Sol nunca se encontram, por mais que sejam prolongadas. A Avenida Central corta as duas, formando com cada uma delas ângulos de 90°. A Rua das Flores e a Rua do Sol são, entre si, ______, e cada uma delas é ______ à Avenida Central.",["perpendiculares; paralela","concorrentes; paralela","paralelas; oblíqua","paralelas; perpendicular"],3,"Retas que nunca se encontram são paralelas. Retas que se cruzam formando 90° são perpendiculares. Oblíqua seria um cruzamento com ângulo diferente de 90°."],
+["Às 3 horas em ponto, os ponteiros de um relógio formam um ângulo de:",["30°","45°","90°","180°"],2,"O relógio tem 12 marcas em 360°, então cada hora vale 30°. Do 12 ao 3 são 3 × 30° = 90°, um ângulo reto."],
+["Uma criança juntou dois triângulos iguais, cada um com lados de 3 cm, 4 cm e 5 cm, encostando os lados de 5 cm. A figura formada tem lados de 3 cm, 4 cm, 3 cm e 4 cm e quatro ângulos retos. Essa figura é um:",["quadrado","losango","trapézio","retângulo"],3,"Quatro ângulos retos e lados opostos iguais (3 e 3, 4 e 4): retângulo. Não é quadrado porque os quatro lados não são iguais."]
+]},
+{a:[["KNENLX62rvA","Área e perímetro de figuras planas (Encceja fundamental)","CEMEAC","21 min"],["AEq9ykJkR2U","Medidas de comprimento: conversão fácil","Dicasdemat Sandro Curió","7 min"]],
+q:[
+["Uma garrafa de refrigerante tem 1,5 litro. Quantos copos de 250 mL ela enche?",["4","5","6","7"],2,"1,5 L = 1.500 mL. 1.500 ÷ 250 = 6 copos."],
+["Um terreno retangular mede 12 m de largura por 25 m de comprimento. Qual é a área do terreno?",["74 m²","300 m²","150 m²","37 m²"],1,"Área do retângulo = largura × comprimento = 12 × 25 = 300 m². (74 m é o perímetro.)"],
+["O dono desse terreno (12 m por 25 m) quer cercá-lo com 3 voltas de arame. Quantos metros de arame ele precisa?",["74 m","148 m","222 m","300 m"],2,"Uma volta é o perímetro: 12 + 25 + 12 + 25 = 74 m. Três voltas: 3 × 74 = 222 m."],
+["Uma caixa-d’água em forma de bloco mede 2 m de comprimento, 1 m de largura e 1 m de altura. Quantos litros cabem nela?",["2.000 L","200 L","20.000 L","2 L"],0,"Volume = 2 × 1 × 1 = 2 m³. Cada 1 m³ = 1.000 litros, então 2 m³ = 2.000 L."],
+["Para uma festa, Rita comprou 3 garrafas de 2 litros de refrigerante e 4 latas de 350 mL. Quantos mililitros de refrigerante ela comprou ao todo?",["1.406 mL","9.400 mL","6.350 mL","7.400 mL"],3,"3 garrafas × 2 L = 6 L = 6.000 mL. 4 latas × 350 mL = 1.400 mL. Total: 6.000 + 1.400 = 7.400 mL."],
+["Um pacote de café tem 500 g. Quantos pacotes são necessários para ter 4 kg de café?",["4","8","20","40"],1,"4 kg = 4.000 g. 4.000 ÷ 500 = 8 pacotes."],
+["Um piso quadrado tem 40 cm de lado. Quantos pisos são necessários para cobrir um chão quadrado de 2 m de lado, sem sobras?",["10","16","25","50"],2,"Em 2 m = 200 cm cabem 200 ÷ 40 = 5 pisos por fileira. São 5 fileiras: 5 × 5 = 25 pisos."],
+["Um ônibus saiu às 8h40 e chegou ao destino às 11h15. Quanto tempo durou a viagem?",["2h35","3h35","2h25","3h15"],0,"De 8h40 até 10h40 são 2 horas. De 10h40 até 11h15 são mais 35 minutos. Total: 2h35."],
+["Um aquário tem 50 cm de comprimento, 30 cm de largura e 40 cm de altura. Cheio até a borda, quantos litros de água ele contém?",["6 L","600 L","60 L","120 L"],2,"Volume = 50 × 30 × 40 = 60.000 cm³. Como 1 L = 1.000 cm³, são 60 litros."],
+["Um pintor vai pintar uma parede de 5 m de comprimento por 3 m de altura. Cada lata de tinta pinta 6 m², já com as duas demãos. Quantas latas, no mínimo, ele precisa comprar?",["3","2","2,5","15"],0,"Área da parede: 5 × 3 = 15 m². 15 ÷ 6 = 2,5 latas. Como não se vende meia lata, ele compra 3. Com 2 latas faltaria tinta para 3 m²."]
+]},
+{a:[["uKkj0D0v8SA","Regra de três fácil (Encceja 2026)","Matemática com Alê","13 min"],["azedx0uou64","Porcentagem em 8 minutos","Dicasdemat Sandro Curió","9 min"]],
+q:[
+["Uma receita usa 3 ovos para fazer 12 bolinhos. Quantos ovos são necessários para fazer 36 bolinhos?",["6","9","12","15"],1,"36 bolinhos é o triplo de 12. Então o número de ovos também triplica: 3 × 3 = 9."],
+["Quatro pedreiros constroem um muro em 6 dias. Trabalhando no mesmo ritmo, em quantos dias 8 pedreiros constroem o mesmo muro?",["12 dias","4 dias","3 dias","2 dias"],2,"São grandezas inversamente proporcionais: dobrando os pedreiros, o tempo cai pela metade. 6 ÷ 2 = 3 dias."],
+["Uma TV custa R$ 1.200,00. Pagando à vista, há desconto de 15%. Quanto custa a TV à vista?",["R$ 1.020,00","R$ 1.185,00","R$ 180,00","R$ 1.050,00"],0,"15% de 1.200 = 0,15 × 1.200 = 180. Preço à vista: 1.200 − 180 = R$ 1.020,00."],
+["Numa turma de 40 alunos, 30% usam óculos. Quantos alunos usam óculos?",["4","10","30","12"],3,"10% de 40 = 4. Então 30% = 3 × 4 = 12 alunos."],
+["Um salário de R$ 1.500,00 teve aumento de 8%. Qual é o novo salário?",["R$ 1.508,00","R$ 1.620,00","R$ 1.580,00","R$ 1.200,00"],1,"8% de 1.500 = 0,08 × 1.500 = 120. Novo salário: 1.500 + 120 = R$ 1.620,00."],
+["Um carro, a 60 km/h, faz uma viagem em 3 horas. Na mesma estrada, a 90 km/h, em quanto tempo faria a viagem?",["2 horas","4,5 horas","2,5 horas","1,5 hora"],0,"A distância é 60 × 3 = 180 km. A 90 km/h: 180 ÷ 90 = 2 horas. Mais velocidade, menos tempo."],
+["Numa cidade, o preço de uma corrida de táxi é dado pela fórmula P = 5 + 2,5 · k, em que P é o preço em reais e k é a distância em quilômetros. Quanto custa uma corrida de 8 km?",["R$ 40,00","R$ 20,00","R$ 15,00","R$ 25,00"],3,"Troque k por 8: P = 5 + 2,5 × 8 = 5 + 20 = R$ 25,00."],
+["Um mapa tem escala 1 : 100.000 (1 cm no mapa vale 100.000 cm no real). Uma distância de 3 cm no mapa corresponde, na realidade, a:",["30 km","300 m","3 km","0,3 km"],2,"3 × 100.000 = 300.000 cm. Como 100.000 cm = 1 km, são 3 km."],
+["No mercado, o pacote A tem 2 kg de arroz por R$ 9,00 e o pacote B tem 5 kg por R$ 21,00. Qual compra é mais vantajosa?",["A, porque custa menos dinheiro","B, porque o quilo sai a R$ 4,20, contra R$ 4,50 no A","As duas são iguais","A, porque o quilo sai a R$ 4,20"],1,"Compare o preço do quilo: A = 9 ÷ 2 = R$ 4,50; B = 21 ÷ 5 = R$ 4,20. O B é mais barato por quilo."],
+["Na eleição do grêmio de uma escola, houve 250 votos, e a chapa vencedora recebeu 140. Que porcentagem dos votos ela teve?",["44%","14%","56%","140%"],2,"140 ÷ 250 = 0,56 = 56%."]
+]},
+{a:[["H15tdoHlCSM","Equação do 1º grau (Encceja fundamental)","CEMEAC","19 min"],["SnJzuESRmZU","Equação do 1º grau em 18 minutos","Dicasdemat Sandro Curió","19 min"]],
+q:[
+["Pensei em um número, multipliquei por 3 e somei 5. O resultado foi 26. Em que número pensei?",["9","7","8","6"],1,"3x + 5 = 26 → 3x = 21 → x = 7. Confira: 3 × 7 + 5 = 26."],
+["Um retângulo tem lados medindo x e x + 4 (em cm). Seu perímetro é 32 cm. Quanto vale x?",["6","8","7","12"],0,"Perímetro = x + (x + 4) + x + (x + 4) = 4x + 8 = 32 → 4x = 24 → x = 6."],
+["Qual expressão representa “o dobro de um número menos 7”?",["2(x − 7)","x² − 7","7 − 2x","2x − 7"],3,"Primeiro o dobro do número (2x), depois menos 7: 2x − 7. Já 2(x − 7) seria o dobro de “x menos 7”."],
+["Um plano de celular cobra R$ 30,00 fixos por mês mais R$ 0,50 por minuto de ligação. Numa conta de R$ 55,00, quantos minutos foram usados?",["25","110","85","50"],3,"30 + 0,5m = 55 → 0,5m = 25 → m = 50 minutos."],
+["Um cartaz de academia diz: “Para saber a sua frequência cardíaca máxima, use F = 220 − I, em que I é a sua idade”. Para uma pessoa de 15 anos, a frequência máxima é de:",["235 batimentos por minuto","215 batimentos por minuto","205 batimentos por minuto","200 batimentos por minuto"],2,"Troque I por 15: F = 220 − 15 = 205. Quem marcou 235 somou em vez de subtrair."],
+["Ana tem o triplo da idade de Bia. Juntas, elas têm 48 anos. Quantos anos tem Ana?",["12","16","36","32"],2,"Bia = x, Ana = 3x. x + 3x = 48 → 4x = 48 → x = 12. Ana tem 3 × 12 = 36 anos."],
+["Duas locadoras de bicicleta cobram assim: a locadora A cobra R$ 8,00 fixos mais R$ 2,00 por hora; a locadora B cobra R$ 2,00 fixos mais R$ 5,00 por hora. Com quantas horas de uso as duas cobram o mesmo valor?",["2 horas","1 hora","3 horas","6 horas"],0,"8 + 2h = 2 + 5h → 8 − 2 = 5h − 2h → 6 = 3h → h = 2. Confira: A cobra 8 + 4 = 12 e B cobra 2 + 10 = 12."],
+["Um vendedor ganha R$ 1.200,00 fixos por mês mais R$ 40,00 por venda feita. Qual expressão dá o salário S de quem fez v vendas?",["S = 1.240v","S = 40 + 1.200v","S = (1.200 + 40)v","S = 1.200 + 40v"],3,"O fixo entra uma vez (1.200) e os R$ 40 se repetem a cada venda (40v): S = 1.200 + 40v."],
+["No cinema, o adulto paga x reais e a criança paga metade. Dois adultos e duas crianças pagaram juntos R$ 90,00. Quanto custa o ingresso de adulto?",["R$ 45,00","R$ 30,00","R$ 22,50","R$ 15,00"],1,"2x + 2 · (x/2) = 90 → 2x + x = 90 → 3x = 90 → x = 30."],
+["Numa balança em equilíbrio, de um lado há 3 caixas iguais e um peso de 2 kg; do outro lado, um peso de 14 kg. Quanto pesa cada caixa?",["3 kg","6 kg","4 kg","5 kg"],2,"3c + 2 = 14 → 3c = 12 → c = 4 kg."]
+]},
+{a:[["s_ILnouD7MU","Leitura e interpretação de gráficos e tabelas (Encceja fundamental)","CEMEAC","20 min"]],
+q:[
+["A tabela mostra as vendas de uma sorveteria em 2026.<table><tr><th>Mês</th><th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th></tr><tr><td>Sorvetes</td><td>320</td><td>280</td><td>210</td><td>150</td><td>90</td><td>60</td></tr></table>Em que mês as vendas mais caíram em relação ao mês anterior?",["Março","Fevereiro","Abril","Junho"],0,"Quedas: fev −40, mar −70, abr −60, mai −60, jun −30. A maior foi em março (−70)."],
+["Pela mesma tabela da sorveteria (Jan 320, Fev 280, Mar 210, Abr 150, Mai 90, Jun 60), quantos sorvetes foram vendidos no primeiro trimestre (janeiro a março)?",["810","600","1.110","760"],0,"Trimestre = 3 meses: 320 + 280 + 210 = 810."],
+["Um gráfico de setores (pizza) mostra como uma família gasta sua renda de R$ 3.000,00: aluguel 35%, alimentação 30%, transporte 15%, lazer 10%, outros 10%. Quanto a família gasta com alimentação?",["R$ 300,00","R$ 1.050,00","R$ 900,00","R$ 450,00"],2,"30% de 3.000 = 0,30 × 3.000 = R$ 900,00."],
+["No mesmo gráfico (renda de R$ 3.000,00; aluguel 35%, alimentação 30%, transporte 15%, lazer 10%, outros 10%), quanto a família gasta com aluguel e transporte juntos?",["R$ 1.050,00","R$ 450,00","R$ 1.200,00","R$ 1.500,00"],3,"35% + 15% = 50%, que é metade da renda: R$ 1.500,00."],
+["Um gráfico de linha mostra a temperatura de um dia: 6h → 18 °C; 9h → 22 °C; 12h → 29 °C; 15h → 31 °C; 18h → 25 °C. Entre quais horários a temperatura mais subiu?",["Entre 9h e 12h","Entre 6h e 9h","Entre 12h e 15h","Entre 15h e 18h"],0,"Subidas: 6h–9h +4; 9h–12h +7; 12h–15h +2. Entre 15h e 18h ela caiu. A maior subida foi entre 9h e 12h."],
+["As notas de Joana em Matemática nos quatro bimestres foram 6, 8, 7 e 9. Qual é a média das notas?",["8","30","7,5","7"],2,"Média = soma ÷ quantidade = (6 + 8 + 7 + 9) ÷ 4 = 30 ÷ 4 = 7,5."],
+["A tabela mostra os moradores de três bairros e a parte deles com rede de esgoto.<table><tr><th>Bairro</th><th>Moradores</th><th>Com esgoto</th></tr><tr><td>Centro</td><td>12.000</td><td>95%</td></tr><tr><td>Vila Nova</td><td>8.000</td><td>60%</td></tr><tr><td>Alto</td><td>5.000</td><td>40%</td></tr></table>Quantos moradores do Alto NÃO têm esgoto?",["3.000","2.000","4.000","5.000"],0,"No Alto, 40% têm esgoto, então 60% não têm. 60% de 5.000 = 3.000."],
+["Pela mesma tabela (Centro 12.000 moradores, 95% com esgoto; Vila Nova 8.000, 60%; Alto 5.000, 40%), qual bairro tem MAIS pessoas sem esgoto?",["Centro","Alto","Vila Nova","Os três têm o mesmo número"],2,"Sem esgoto: Centro 5% de 12.000 = 600; Vila Nova 40% de 8.000 = 3.200; Alto 60% de 5.000 = 3.000. Vila Nova tem mais. Cuidado: a porcentagem menor (Alto) não é o maior número de pessoas."],
+["Numa pesquisa com 200 alunos sobre a fruta preferida, um gráfico de colunas mostra: banana 70, maçã 50, laranja 40, uva 40. Que porcentagem dos alunos prefere banana?",["70%","50%","20%","35%"],3,"70 ÷ 200 = 0,35 = 35%."],
+["Uma loja anotou a numeração dos calçados vendidos num dia: 36, 37, 37, 38, 37, 39, 40. A numeração que mais saiu (a moda) foi:",["38","37","36","39"],1,"Moda é o valor que mais aparece. O 37 aparece 3 vezes."]
+]},
+{a:[["AZH67sWDW5w","Probabilidade: quais são as chances?","Gis com Giz","23 min"],["9Tbz7rkrm98","Juros simples em 15 minutos","Dicasdemat Sandro Curió","15 min"]],
+q:[
+["Observe a sequência: 3, 7, 11, 15, … Seguindo o mesmo padrão, qual é o 7º número?",["23","27","31","25"],1,"A sequência aumenta de 4 em 4: 3, 7, 11, 15, 19, 23, 27. O 7º termo é 27."],
+["Numa sequência de figuras, a 1ª tem 1 quadradinho, a 2ª tem 4, a 3ª tem 9, a 4ª tem 16. Quantos quadradinhos terá a 6ª figura?",["25","30","36","49"],2,"Cada figura é um quadrado: 1×1, 2×2, 3×3, 4×4… A 6ª é 6 × 6 = 36."],
+["Num jogo de tabuleiro, cada jogador anda o número de casas que sai num dado comum (de 1 a 6). Faltam 5 casas para Ana chegar ao fim, e ela vence se tirar 5 ou mais. Qual é a probabilidade de Ana vencer nessa jogada?",["1/6","1/2","5/6","1/3"],3,"Os resultados que servem são 5 e 6: 2 casos em 6 possíveis. 2/6 = 1/3."],
+["Numa urna há 5 bolas vermelhas, 3 azuis e 2 brancas. Tirando uma bola sem olhar, qual é a chance de ela ser azul?",["20%","50%","3%","30%"],3,"São 10 bolas, e 3 são azuis: 3/10 = 30%."],
+["Uma rifa tem 200 números, e João comprou 8. Qual é a chance de João ganhar?",["8%","4%","2,5%","1/8"],1,"8 ÷ 200 = 0,04 = 4%."],
+["Uma pessoa aplicou R$ 2.000,00 a juros simples de 2% ao mês, durante 6 meses. Quanto ela recebeu de juros?",["R$ 120,00","R$ 400,00","R$ 240,00","R$ 2.240,00"],2,"2% de 2.000 = 40 por mês. Em 6 meses: 6 × 40 = R$ 240,00 de juros. (R$ 2.240,00 seria o total, com o valor aplicado.)"],
+["Uma geladeira custa R$ 1.800,00 à vista ou 10 parcelas de R$ 198,00. Quanto se paga a mais comprando a prazo?",["R$ 18,00","R$ 180,00","R$ 198,00","R$ 1.980,00"],1,"A prazo: 10 × 198 = 1.980. A diferença é 1.980 − 1.800 = R$ 180,00."],
+["Pedro pegou R$ 500,00 emprestados a juros simples de 5% ao mês e pagou tudo depois de 4 meses. Quanto ele pagou no total?",["R$ 600,00","R$ 525,00","R$ 520,00","R$ 700,00"],0,"5% de 500 = 25 por mês. Em 4 meses: 100 de juros. Total: 500 + 100 = R$ 600,00."],
+["Hoje é segunda-feira. Que dia da semana será daqui a 30 dias?",["Segunda-feira","Terça-feira","Quinta-feira","Quarta-feira"],3,"A semana se repete a cada 7 dias. 30 = 4 × 7 + 2. Depois de 4 semanas é segunda de novo; mais 2 dias: quarta-feira."],
+["Uma moeda é lançada duas vezes. Qual é a probabilidade de sair cara nas duas vezes?",["1/2","1/4","1/3","2/4"],1,"Resultados possíveis: cara-cara, cara-coroa, coroa-cara, coroa-coroa. Só 1 de 4 é cara-cara: 1/4."]
+]}
+];
+
+// Aulas e questões de Ciências. Mesma ordem dos grupos de C['Ciências'] no index.html.
+window.Q=window.Q||{};
+Q['Ciências']=[
+{a:[["ifF-K_MwChE","A aula mais completa de Ciências da Natureza para o Encceja","Mundo Natural","25 min"]],
+q:[
+["Antigamente, muita gente acreditava que larvas “nasciam” sozinhas da carne podre. Um experimento simples colocou carne em dois frascos: um aberto e outro coberto por um pano fino. Só apareceram larvas no frasco aberto. A conclusão correta é que:",["a carne se transforma em larvas com o calor","as larvas vêm de ovos que as moscas põem na carne","o ar fresco cria vida","as larvas só surgem no escuro"],1,"No frasco coberto as moscas não chegaram à carne e não apareceram larvas. Isso mostra que as larvas vêm dos ovos das moscas, e não da carne."],
+["Durante muitos séculos, a maioria das pessoas acreditou que o Sol girava em torno da Terra. Essa ideia foi aceita por tanto tempo porque:",["os telescópios mostravam a Terra parada","os estudiosos da época não observavam o céu","olhando a olho nu, parece que o Sol se move no céu e a Terra está parada","a Lua escondia o movimento do Sol"],2,"A observação do dia a dia engana: vemos o Sol “andar” no céu. Só com mais medições e o telescópio se aceitou que a Terra gira."],
+["Antes de se conhecerem os micróbios, achava-se que as doenças vinham de “maus ares”. Quando se descobriu que micro-organismos causam doenças, os hospitais passaram a:",["lavar as mãos e esterilizar os instrumentos","abandonar o uso de remédios","manter as janelas sempre fechadas","deixar de usar vacinas"],0,"Se os micróbios causam doenças, é preciso eliminá-los: lavar as mãos e esterilizar instrumentos reduziu muito as mortes."],
+["Até o século XIX, muitos médicos achavam que a febre amarela passava pelo contato com roupas e objetos de doentes. Em 1900, numa pesquisa em Cuba, voluntários dormiram com lençóis usados por doentes e ninguém adoeceu; já os voluntários picados por mosquitos que tinham picado doentes ficaram doentes. Esse episódio mostra que uma explicação científica:",["deve ser mantida mesmo quando os testes a contrariam","é substituída quando os experimentos trazem evidências contra ela","depende da opinião do cientista mais famoso","não pode ser testada com experimentos"],1,"O teste mostrou que a explicação antiga (contato com objetos) estava errada e que o mosquito transmite a doença. A ciência muda quando as evidências mudam."],
+["A invenção da prensa de tipos móveis, no século XV, permitiu imprimir livros em grande quantidade. Uma mudança cultural causada por ela foi:",["o fim da escrita à mão no mesmo ano","a proibição da leitura para o povo","a diminuição do número de livros","livros mais baratos e o conhecimento circulando entre mais pessoas"],3,"Imprimir ficou mais rápido que copiar à mão. Os livros ficaram mais baratos e as ideias se espalharam."],
+["Até os anos 1990, as fotos eram feitas em filme e precisavam ser reveladas num laboratório, o que levava dias. Com as câmeras digitais e os celulares, isso mudou. Uma mudança de hábito causada por essa tecnologia foi:",["as pessoas passarem a tirar menos fotos, porque ficou mais caro","o fim do uso de imagens nos jornais","as fotos serem tiradas e compartilhadas na hora, em grande quantidade","a volta dos retratos pintados à mão"],2,"Sem filme e sem revelação, tirar foto ficou rápido e quase sem custo: as pessoas fotografam muito mais e compartilham na hora."],
+["Povos indígenas usam plantas medicinais há séculos, e vários remédios atuais foram desenvolvidos a partir desse conhecimento. Isso mostra que:",["só a ciência de laboratório tem valor","saberes tradicionais podem ajudar a ciência a descobrir novos remédios","plantas não têm nenhum efeito no corpo","remédios naturais nunca fazem mal"],1,"O conhecimento tradicional aponta caminhos que a ciência pode testar. (Remédio natural também pode fazer mal; a dose importa.)"],
+["A ideia de que os continentes já estiveram unidos num único bloco (a Pangeia) ganhou força porque:",["foram encontrados fósseis das mesmas espécies em continentes hoje separados por oceanos","o mar baixou e os continentes se juntaram de novo","havia fotografias dessa época","se comprovou que os continentes não se movem"],0,"Fósseis iguais na América do Sul e na África, e o encaixe dos litorais, são evidências de que os continentes já estiveram juntos."],
+["No século XVIII, o médico Edward Jenner notou que ordenhadoras que pegavam a varíola das vacas não pegavam a varíola humana. Ele testou essa ideia e criou a primeira vacina. Essa descoberta partiu de:",["um sonho do médico","uma lei do governo","um acaso, sem nenhum teste","observação cuidadosa, seguida de teste"],3,"O caminho da ciência: observar um fato, levantar uma hipótese e testar. A palavra vacina vem de “vaca”."],
+["Antes da geladeira, os alimentos eram conservados com sal, secos ao sol ou defumados. A geladeira mudou os hábitos porque:",["acabou com o uso do sal na comida","faz o alimento durar para sempre","permite guardar alimentos frescos por mais tempo, porque o frio deixa os micróbios mais lentos","esquenta a comida mais rápido"],2,"O frio retarda a ação dos micro-organismos que estragam a comida, mas não para para sempre: o alimento ainda tem validade."]
+]},
+{a:[["FyNZvR85qRs","Fontes e formas de energia no cotidiano (Encceja fundamental)","CEMEAC","19 min"]],
+q:[
+["Numa usina hidrelétrica, a água represada desce com força e gira uma turbina ligada a um gerador. A sequência de transformações de energia é:",["elétrica → movimento → calor","movimento da água → movimento da turbina → elétrica","química → luminosa → elétrica","solar → química → elétrica"],1,"A água em movimento gira a turbina, e o gerador transforma esse movimento em energia elétrica."],
+["Uma escola do interior quer gerar a própria energia elétrica sem queimar combustível. A região tem sol forte o ano inteiro, ventos fracos e nenhum rio por perto. A fonte mais adequada para a escola é a:",["eólica","termelétrica a diesel","solar fotovoltaica","hidrelétrica"],2,"Com muito sol, placas solares funcionam bem. A eólica precisa de vento forte, a hidrelétrica precisa de rio e a termelétrica queima combustível."],
+["Um problema ambiental causado pela construção de grandes hidrelétricas é:",["o alagamento de grandes áreas, com perda de matas e remoção de moradores","a emissão de fumaça preta","a produção de lixo radioativo","a falta de vento na região"],0,"A represa inunda áreas enormes: florestas, terras de agricultores, aldeias e cidades."],
+["A carne de sol leva sal e o doce de fruta leva muito açúcar. Esses ingredientes ajudam a conservar o alimento porque:",["matam o alimento","aumentam a temperatura do alimento","acrescentam vitaminas","retiram água do alimento e dificultam a vida dos micro-organismos"],3,"Os micróbios precisam de água para viver. Sal e açúcar “puxam” a água do alimento, e ele demora mais para estragar."],
+["No rótulo de um suco de caixinha aparece: “conservante: benzoato de sódio”. Esse aditivo serve para:",["dar cor ao suco","adoçar o suco","impedir que o suco estrague rapidamente","aumentar as proteínas do suco"],2,"Conservante faz o produto durar mais. Corante dá cor e edulcorante adoça."],
+["As vacinas protegem contra doenças porque:",["matam na hora todos os micróbios do corpo","ensinam o sistema de defesa a reconhecer o micróbio, e o corpo produz anticorpos","são um tipo de antibiótico","curam doenças que a pessoa já tem"],1,"A vacina apresenta ao corpo o micróbio enfraquecido ou uma parte dele. Assim o corpo cria defesas antes de encontrar a doença de verdade."],
+["Na pandemia de covid-19, os aviões e o transporte rápido ajudaram o vírus a se espalhar pelo mundo. Por outro lado, a internet ajudou a:",["espalhar o vírus pelos computadores","acabar com a doença","divulgar informações e permitir trabalhar e estudar em casa","fabricar a vacina sozinha"],2,"A mesma época mostrou os dois lados da tecnologia: transportes espalharam a doença, comunicação ajudou a enfrentá-la."],
+["Uma família instalou placas solares no telhado. Antes, ela comprava 250 kWh por mês da companhia de energia; depois, passou a comprar 100 kWh. Se o consumo da casa não mudou, quanta energia as placas produziram no mês?",["350 kWh","250 kWh","100 kWh","150 kWh"],3,"A casa continua usando 250 kWh. Se só 100 vêm da companhia, as placas produziram 250 − 100 = 150 kWh, transformando a luz do Sol em energia elétrica."],
+["Uma cidade discute se deve instalar um parque de energia eólica. Qual destes é um argumento CONTRA a instalação?",["Gera empregos na região","Não polui o ar","Usa uma fonte renovável","O barulho das hélices e o risco para aves e morcegos"],3,"As outras três são vantagens. O ruído e o impacto sobre aves são argumentos contra."],
+["Leia: “O etanol de cana-de-açúcar libera gás carbônico quando é queimado, mas a cana, ao crescer, retira gás carbônico do ar pela fotossíntese. Além disso, pode ser plantada de novo todo ano.” Por isso, em comparação com a gasolina, o etanol é considerado um combustível:",["renovável, que contribui menos para o aumento do gás carbônico no ar","fóssil e não renovável","que não libera nenhum gás ao ser queimado","que não depende de plantações"],0,"A cana é replantada (renovável) e retira do ar parte do gás carbônico que o etanol solta. A gasolina vem do petróleo, que é fóssil. O etanol também libera gás ao queimar, por isso a C está errada."]
+]},
+{a:[["8Sn5Pl7qO_I","Ecologia e relações entre os seres vivos (Encceja fundamental)","CEMEAC","24 min"],["RbxsYl9he6M","Poluição e preservação ambiental (Encceja fundamental)","CEMEAC","22 min"]],
+q:[
+["Observe a cadeia alimentar: capim → gafanhoto → sapo → cobra. Nessa cadeia, o sapo é:",["produtor","consumidor primário","consumidor secundário","decompositor"],2,"O capim produz (produtor), o gafanhoto come o capim (consumidor primário) e o sapo come o gafanhoto (consumidor secundário)."],
+["Na cadeia capim → gafanhoto → sapo → cobra, se os sapos desaparecessem, o mais provável seria:",["os gafanhotos aumentarem e o capim diminuir","os gafanhotos diminuírem","as cobras aumentarem","nada mudar"],0,"Sem o predador, os gafanhotos se multiplicam e comem mais capim. As cobras ficam com menos alimento."],
+["Um agricultor percebeu que as plantas de uma estufa coberta com lona preta cresciam muito menos do que as de uma estufa coberta com plástico transparente, mesmo recebendo a mesma água e o mesmo adubo. A explicação é que, sob a lona preta, as plantas:",["respiram mais e ganham peso","recebem gás carbônico demais","absorvem menos água pelas raízes","fazem menos fotossíntese, porque recebem pouca luz"],3,"A fotossíntese precisa de luz. Com pouca luz, a planta produz menos açúcar (alimento) e cresce menos. Água e adubo eram iguais nas duas estufas."],
+["Fungos e bactérias que decompõem folhas e animais mortos são importantes para o ambiente porque:",["causam todas as doenças","produzem oxigênio","são o alimento das plantas","devolvem ao solo os nutrientes que as plantas usam"],3,"Os decompositores reciclam a matéria: transformam restos em nutrientes que voltam ao solo."],
+["O mandacaru, da Caatinga, tem folhas em forma de espinhos e um caule grosso que armazena água. Essas características são adaptações a:",["frio intenso","um ambiente com pouca água","chuvas o ano inteiro","vida dentro da água"],1,"Espinhos perdem menos água que folhas largas, e o caule guarda água para a época seca."],
+["Quando esgoto sem tratamento é despejado num rio, muitos peixes morrem. Isso acontece porque:",["o esgoto esfria a água","os peixes comem o esgoto e ficam doentes na hora","bactérias que decompõem a matéria do esgoto consomem o oxigênio da água","o esgoto aumenta a luz no fundo do rio"],2,"A decomposição do esgoto gasta o oxigênio dissolvido na água, e os peixes morrem asfixiados."],
+["Em dias secos e sem vento, a qualidade do ar em grandes cidades piora, e os hospitais recebem mais pessoas com problemas respiratórios. Uma medida que diminui esse problema a longo prazo é:",["incentivar o transporte coletivo e as ciclovias","fechar as janelas dos hospitais","aumentar o número de estacionamentos no centro","trocar o diesel dos ônibus por gasolina comum"],0,"A principal fonte de poluição do ar nas cidades é a queima de combustível pelos veículos. Menos carros na rua significa menos poluição. Trocar um combustível fóssil por outro não resolve."],
+["Para recuperar a mata ciliar, aquela que fica na beira dos rios, a medida mais adequada é:",["construir muros de concreto na margem","jogar adubo químico no rio","cortar as árvores que restaram","plantar árvores nativas nas margens"],3,"A mata ciliar protege o rio contra a erosão e o assoreamento. Recupera-se replantando espécies da própria região."],
+["Num experimento, um aluno usou um líquido azul que fica amarelo na presença de gás carbônico. Ele montou dois tubos fechados com esse líquido: um com uma lagarta viva e outro vazio. Depois de algumas horas, só o líquido do tubo com a lagarta ficou amarelo. Isso aconteceu porque a lagarta:",["absorveu o corante do líquido","fez fotossíntese e liberou oxigênio","respirou e liberou gás carbônico","liberou água ao transpirar"],2,"Na respiração, os seres vivos usam oxigênio e liberam gás carbônico. O tubo vazio serviu de comparação: sem ser vivo, sem gás carbônico, sem mudança de cor. Lagarta não faz fotossíntese."],
+["Um lixão a céu aberto contamina o solo e a água subterrânea principalmente por causa do:",["chorume, líquido escuro que se forma na decomposição do lixo","oxigênio","vento","cal usada na construção"],0,"O chorume escorre e penetra no solo, chegando aos lençóis de água. Aterros sanitários evitam isso com mantas e tratamento."]
+]},
+{a:[["0UuwArcHxo8","Doenças, prevenção e saneamento (Encceja fundamental)","CEMEAC","21 min"]],
+q:[
+["A tabela mostra os casos de dengue registrados numa cidade.<table><tr><th>Mês</th><th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th></tr><tr><td>Casos</td><td>120</td><td>340</td><td>510</td><td>280</td><td>60</td></tr></table>O que melhor explica o pico de casos em março?",["O frio intenso","O período de chuva e calor, que deixa água parada onde o mosquito se reproduz","A vacinação em massa","A seca prolongada"],1,"O Aedes aegypti põe ovos em água parada. Chuva e calor aumentam os criadouros e os casos."],
+["Um agente de saúde visitou 50 casas de um bairro e encontrou larvas do mosquito da dengue em: vasos de plantas (20 casas), pneus velhos (12 casas), garrafas no quintal (10 casas) e caixas-d’água sem tampa (8 casas). Para eliminar mais focos nesse bairro, a ação que deve vir primeiro é:",["guardar as garrafas de boca para baixo","recolher os pneus velhos","tampar as caixas-d’água","colocar areia nos pratinhos dos vasos e trocar a água das plantas"],3,"Todas as ações ajudam, mas os vasos aparecem em mais casas (20). Atacar o criadouro mais comum elimina mais focos de uma vez."],
+["Num município, a mortalidade infantil caiu bastante depois que a maioria das casas passou a ter água tratada e esgoto. Esse dado indica que:",["o saneamento básico melhora a saúde da população","os bebês nasceram mais fortes por acaso","o esgoto faz mal só para adultos","a água tratada não tem relação com a saúde"],0,"Água limpa e esgoto tratado evitam diarreias e outras doenças que matam crianças pequenas."],
+["A tabela mostra algumas doenças e como elas são transmitidas.<table><tr><th>Doença</th><th>Transmissão</th></tr><tr><td>Gripe</td><td>gotículas no ar</td></tr><tr><td>Hepatite A</td><td>água e alimentos contaminados</td></tr><tr><td>Diabetes tipo 2</td><td>não é transmitida</td></tr><tr><td>Leptospirose</td><td>urina de rato na água de enchentes</td></tr></table>Depois de uma enchente, o posto de saúde deve alertar a população principalmente sobre:",["gripe e diabetes","diabetes","leptospirose e hepatite A","gripe"],2,"A enchente espalha água suja e urina de rato: risco de leptospirose (contato com a água) e de hepatite A (água e comida contaminadas). Diabetes não se transmite."],
+["Leia: “Doenças crônicas não transmissíveis, como a hipertensão (pressão alta) e o diabetes, estão entre as principais causas de morte no Brasil. Elas estão ligadas a hábitos como sedentarismo, excesso de sal e de açúcar e cigarro.” Uma ação de saúde adequada para prevenir essas doenças é:",["vacinar toda a população contra a pressão alta","distribuir antibióticos nos postos de saúde","isolar as pessoas que têm diabetes","incentivar atividade física e alimentação com menos sal e açúcar"],3,"Essas doenças não são causadas por micróbios: não há vacina nem antibiótico para elas, e não passam de uma pessoa para outra. A prevenção é mudar os hábitos citados no texto."],
+["Digitadores que fazem os mesmos movimentos por horas podem ter LER (lesão por esforço repetitivo). Ela é classificada como doença:",["hereditária","infecciosa","ocupacional, ligada ao trabalho","transmitida pela água"],2,"Doença ocupacional é causada pelas condições do trabalho. Pausas e postura correta ajudam a prevenir."],
+["Um trabalhador aplica agrotóxico numa plantação usando um pulverizador nas costas. O produto pode entrar no corpo pela pele e pela respiração. Para se proteger, os equipamentos mais importantes são:",["luvas, máscara com filtro e roupa impermeável","capacete e protetor de ouvido","botas com bico de aço e óculos escuros","cinto de segurança e capacete"],0,"O risco vem da pele e do ar: luvas e roupa impermeável protegem a pele, e a máscara com filtro protege a respiração. Os outros equipamentos protegem de quedas, batidas ou barulho."],
+["Qual conjunto de fatores mais influencia a saúde de uma população?",["Só a quantidade de hospitais","Moradia, saneamento, alimentação, educação e acesso a serviços de saúde","Só a genética de cada pessoa","Só o clima da região"],1,"Saúde depende das condições de vida. Por isso indicadores de saúde costumam acompanhar indicadores sociais."],
+["Num município, quase todas as crianças com anemia e barriga inchada moravam em ruas sem esgoto e andavam descalças. O remédio contra vermes funcionava, mas meses depois elas ficavam doentes de novo. A medida que resolveria o problema de forma duradoura é:",["dar o remédio todos os meses, para sempre","proibir as crianças de brincar na rua","trocar o remédio por vitaminas","levar saneamento básico e incentivar o uso de calçados"],3,"O remédio mata os vermes, mas a criança se contamina de novo pelo solo com fezes, porque as larvas entram pela pele dos pés. Acabar com a fonte (esgoto) e proteger os pés resolve de verdade."],
+["Bebês muito novos ainda não podem tomar certas vacinas, mas ficam mais protegidos quando quase toda a população está vacinada. Isso acontece porque:",["a vacina passa de uma pessoa para outra pelo ar","os bebês não pegam nenhuma doença","com muita gente vacinada, o micróbio circula menos e tem menos chance de chegar a quem não está vacinado","as vacinas só funcionam em adultos"],2,"É a chamada proteção coletiva: vacinar-se também protege quem não pode."]
+]},
+{a:[["EwsWlVfFRi8","Corpo humano e saúde (Encceja fundamental)","CEMEAC","25 min"]],
+q:[
+["Quem mastiga pouco e engole a comida muito depressa pode ter uma digestão mais difícil. Isso acontece porque, na boca:",["a bile começa a digerir as gorduras","os nutrientes passam para o sangue","os dentes quebram o alimento em pedaços menores e a saliva começa a digerir o amido","a água do alimento é absorvida"],2,"A digestão começa na boca: mastigar bem facilita o trabalho do estômago e do intestino. A bile é produzida pelo fígado e age no intestino, e a absorção acontece nos intestinos."],
+["Pessoas que perdem uma parte grande do intestino delgado numa cirurgia costumam emagrecer e ter falta de vitaminas, mesmo comendo bem. Isso acontece porque o intestino delgado é o órgão onde:",["a maior parte dos nutrientes passa para o sangue","a urina é formada","o oxigênio passa para o sangue","as fezes ficam armazenadas"],0,"O intestino delgado é longo e cheio de dobras para absorver os nutrientes. Com menos intestino, o corpo aproveita menos o que a pessoa come."],
+["Nos pulmões, o sangue:",["recebe oxigênio e libera gás carbônico","recebe gás carbônico e libera oxigênio","é filtrado e forma a urina","recebe os nutrientes da comida"],0,"Nos alvéolos dos pulmões acontece a troca de gases: entra oxigênio no sangue, sai gás carbônico."],
+["Uma pessoa com os dois rins doentes precisa fazer hemodiálise: uma máquina retira o sangue do corpo, limpa esse sangue e o devolve. A máquina está substituindo a função de:",["bombear o sangue para todo o corpo","filtrar o sangue, retirando as substâncias que o corpo precisa eliminar","levar oxigênio às células","produzir os glóbulos vermelhos"],1,"Os rins filtram o sangue e formam a urina. Quando eles param, a máquina faz essa limpeza. Bombear o sangue é função do coração."],
+["Tomar antibiótico por conta própria para tratar gripe é um erro porque:",["o antibiótico deixa a gripe mais forte na hora","o antibiótico só funciona em crianças","o antibiótico é feito para dor de cabeça","a gripe é causada por vírus, e o uso errado de antibiótico favorece bactérias resistentes"],3,"Antibiótico age contra bactérias, não contra vírus. Usar sem necessidade seleciona bactérias resistentes. Automedicação é arriscada."],
+["Veja o lanche de três estudantes:<br>Lia: refrigerante e salgadinho de pacote.<br>Bia: biscoito recheado e achocolatado de caixinha.<br>Davi: suco de fruta natural, pão com ovo e uma banana.<br>O lanche mais equilibrado é o de:",["Lia, porque dá mais energia","Bia, porque tem leite","Davi, porque combina fruta, cereal e proteína, com pouco açúcar e gordura","os três, porque todos matam a fome"],2,"Refrigerante, salgadinho e biscoito recheado são ultraprocessados, com muito açúcar, sal ou gordura. O lanche de Davi varia os grupos de alimentos."],
+["Qual método evita, ao mesmo tempo, a gravidez e as infecções sexualmente transmissíveis (ISTs)?",["Camisinha (preservativo)","Pílula anticoncepcional","DIU","Tabelinha"],0,"Só a camisinha forma uma barreira que impede o contato com secreções. Pílula, DIU e tabelinha não protegem de ISTs."],
+["Pesquisas mostram que motoristas que beberam se envolvem em mais acidentes, mesmo quando dizem que estão “bem para dirigir”. Isso acontece porque o álcool:",["acelera os reflexos e deixa o motorista confiante demais","deixa os reflexos mais lentos e prejudica a atenção, porque age sobre o sistema nervoso","só causa sono no dia seguinte","afeta apenas o fígado"],1,"O álcool deprime o sistema nervoso: a pessoa reage mais devagar e avalia mal os riscos, mesmo se sentindo bem. Os reflexos não ficam mais rápidos."],
+["Durante uma corrida, o coração bate mais rápido porque:",["o corpo esfria","os músculos precisam de mais oxigênio e nutrientes, levados pelo sangue","o estômago está cheio","os pulmões param de funcionar"],1,"Músculo trabalhando gasta mais energia. O coração acelera para levar mais sangue com oxigênio."],
+["Uma pessoa sofreu um corte profundo e perdeu muito sangue. Além de fraqueza, ela sente falta de ar e tontura. Isso acontece porque o sangue é responsável por:",["produzir os hormônios do crescimento","digerir os alimentos","filtrar o ar que respiramos","levar o oxigênio dos pulmões para as células do corpo"],3,"Com menos sangue, chega menos oxigênio ao cérebro e aos músculos: daí a tontura e a fraqueza. O transporte é feito pelo sistema circulatório."]
+]},
+{a:[["yPTh4zYXpAU","Consumo consciente (Encceja fundamental)","CEMEAC","16 min"]],
+q:[
+["O rótulo de um suco de caixinha diz:<table><tr><th colspan=2>Informação nutricional — porção de 200 mL</th></tr><tr><td>Valor energético</td><td>120 kcal</td></tr><tr><td>Açúcares</td><td>24 g</td></tr><tr><td>Sódio</td><td>50 mg</td></tr></table>Quem bebe 1 litro desse suco consome quantos gramas de açúcar?",["24 g","48 g","120 g","240 g"],2,"1 litro = 1.000 mL = 5 porções de 200 mL. 5 × 24 g = 120 g de açúcar."],
+["O sabão em pó A custa R$ 12,00 e rende 10 lavagens. O sabão B custa R$ 20,00 e rende 16 lavagens. Qual é o mais econômico por lavagem?",["O B, porque a embalagem é maior","O A: R$ 1,20 por lavagem, contra R$ 1,25 do B","Os dois custam o mesmo por lavagem","O B: R$ 1,20 por lavagem"],1,"A: 12 ÷ 10 = R$ 1,20. B: 20 ÷ 16 = R$ 1,25. Embalagem maior nem sempre é mais barata."],
+["A bula de um remédio diz: “tomar 1 comprimido a cada 8 horas”. Quantos comprimidos a pessoa toma por dia?",["3","2","4","8"],0,"O dia tem 24 horas. 24 ÷ 8 = 3 comprimidos (por exemplo, às 6h, 14h e 22h)."],
+["Para testar se a luz influencia o crescimento do feijão, um aluno coloca um vaso no sol e outro no escuro. Para o teste ser justo, o que precisa ser IGUAL nos dois vasos?",["A quantidade de luz","O lugar onde ficam","O tamanho final das plantas","O tipo de semente, a terra e a quantidade de água"],3,"Num experimento, só se muda o que se quer testar (a luz). Todo o resto fica igual para comparar."],
+["Qual atitude reduz o desperdício de energia elétrica em casa?",["Deixar a TV em modo de espera a noite toda","Abrir a geladeira várias vezes para escolher o que comer","Juntar as roupas para passar todas de uma vez","Tomar banhos longos no chuveiro elétrico"],2,"Ligar o ferro uma só vez evita gastar energia esquentando-o várias vezes. As outras atitudes aumentam o consumo."],
+["Uma lâmpada de LED de 9 W ilumina tanto quanto uma lâmpada incandescente de 60 W. Trocar a incandescente pela de LED economiza porque:",["a LED gasta menos energia para dar a mesma luz","a LED fica mais tempo apagada","a LED ilumina menos","a incandescente não usa eletricidade"],0,"W (watt) indica a potência. A LED de 9 W dá a mesma luz gastando bem menos energia que a de 60 W."],
+["Em dezembro de 2026, uma pessoa vê na embalagem de um iogurte: “validade: 10/2026”. O correto é:",["consumir logo, porque ainda está bom","não consumir, porque está vencido desde outubro","guardar no congelador para usar depois","dar para as crianças"],1,"O prazo de validade terminou em outubro de 2026. Produto vencido pode fazer mal."],
+["O manual de um liquidificador avisa: “tensão: 127 V”. Se ele for ligado numa tomada de 220 V, o mais provável é que:",["funcione mais devagar","gaste menos energia","não aconteça nada","queime"],3,"Aparelho de 127 V recebe tensão demais em 220 V e pode queimar. Por isso se confere a voltagem no manual e na tomada."],
+["A conta de luz de uma família mostra o consumo de alguns meses:<table><tr><th>Mês</th><th>Consumo</th></tr><tr><td>Julho</td><td>180 kWh</td></tr><tr><td>Agosto</td><td>175 kWh</td></tr><tr><td>Setembro</td><td>240 kWh</td></tr><tr><td>Outubro</td><td>182 kWh</td></tr></table>A família usou um aquecedor emprestado só em setembro. Se cada kWh custa R$ 0,80, quanto o aquecedor aumentou a conta de setembro em relação a agosto?",["R$ 52,00","R$ 65,00","R$ 192,00","R$ 140,00"],0,"Aumento do consumo: 240 − 175 = 65 kWh. Em dinheiro: 65 × 0,80 = R$ 52,00. R$ 65,00 é o número de kWh, não o valor em reais."],
+["Um chuveiro de 5.000 W fica ligado 30 minutos por dia. Em 30 dias, quanto ele consome?",["150 kWh","75 kWh","2.500 kWh","7,5 kWh"],1,"5.000 W = 5 kW. Meia hora por dia: 5 × 0,5 = 2,5 kWh. Em 30 dias: 2,5 × 30 = 75 kWh."]
+]},
+{a:[["oSIQeD1ewhw","Movimentos da Terra: rotação e translação","Curso Enem Gratuito","8 min"],["3Wefx4Vpx1M","A Lua e suas fases (8º ano)","Canal Futura","10 min"]],
+q:[
+["O dia e a noite acontecem por causa:",["da translação da Terra","da rotação da Terra, que gira em torno de si mesma","da volta da Lua em torno da Terra","da volta do Sol em torno da Terra"],1,"Na rotação (cerca de 24 horas), metade da Terra fica virada para o Sol (dia) e a outra metade fica no escuro (noite)."],
+["As estações do ano acontecem principalmente porque:",["a Terra fica muito mais perto do Sol no verão","a Lua bloqueia o Sol no inverno","o eixo da Terra é inclinado enquanto ela dá a volta em torno do Sol","o Sol esquenta e esfria ao longo do ano"],2,"Por causa da inclinação, cada hemisfério recebe mais luz em uma parte do ano (verão) e menos em outra (inverno). A distância não é o motivo."],
+["Uma família de Salvador vai viajar em dezembro para Nova York, nos Estados Unidos. Ela deve levar roupas:",["de frio, porque no hemisfério Norte é inverno em dezembro","leves, porque em dezembro é verão nos dois lugares","leves, porque Nova York fica perto da Linha do Equador","de frio, porque em dezembro é inverno no Brasil"],0,"Os hemisférios têm estações opostas. Em dezembro é verão no Brasil (hemisfério Sul) e inverno nos Estados Unidos (hemisfério Norte)."],
+["Vemos as fases da Lua (nova, crescente, cheia, minguante) porque:",["a Lua acende e apaga sozinha","a sombra da Terra cobre a Lua todo mês","nuvens tapam parte da Lua","a parte iluminada pelo Sol que fica virada para a Terra muda ao longo do mês"],3,"A Lua não tem luz própria. Conforme ela gira em torno da Terra, vemos mais ou menos do seu lado iluminado. Sombra da Terra na Lua é eclipse, não fase."],
+["Um eclipse da Lua acontece quando:",["a Lua fica entre o Sol e a Terra","a Terra fica entre o Sol e a Lua, e sua sombra cobre a Lua","o Sol fica entre a Terra e a Lua","a Lua se afasta da Terra"],1,"No eclipse lunar, a Terra bloqueia a luz do Sol que chegaria à Lua. Quando é a Lua que tapa o Sol, é eclipse solar."],
+["Pescadores de uma vila sabem que, nas luas cheia e nova, a maré sobe mais alto e desce mais baixo do que nos outros dias. Isso acontece porque, nessas fases:",["a Lua está mais longe da Terra","a Lua deixa de atrair a água","o Sol, a Terra e a Lua ficam alinhados, e as atrações do Sol e da Lua sobre a água se somam","o vento é sempre mais forte"],2,"As marés são causadas principalmente pela atração da Lua, com ajuda do Sol. Quando os três se alinham (lua cheia e nova), as duas atrações se somam e as marés ficam maiores."],
+["A tabela mostra a distância média de alguns planetas ao Sol e a temperatura média de sua superfície.<table><tr><th>Planeta</th><th>Distância (milhões de km)</th><th>Temperatura</th></tr><tr><td>Mercúrio</td><td>58</td><td>167 °C</td></tr><tr><td>Vênus</td><td>108</td><td>464 °C</td></tr><tr><td>Terra</td><td>150</td><td>15 °C</td></tr><tr><td>Marte</td><td>228</td><td>−65 °C</td></tr></table>Um aluno concluiu: “quanto mais perto do Sol, mais quente é o planeta”. Qual dado da tabela contradiz essa conclusão?",["Marte ser mais frio que a Terra","Vênus ser mais quente que Mercúrio, mesmo estando mais longe do Sol","a Terra ter temperatura média de 15 °C","Mercúrio ser o planeta mais próximo do Sol"],1,"Se a regra valesse, Mercúrio seria o mais quente. Vênus é mais quente porque tem uma atmosfera muito densa de gás carbônico, que segura o calor (efeito estufa)."],
+["Em 2023, um forte terremoto atingiu a Turquia e a Síria. No Brasil, terremotos fortes são muito raros. A explicação é que o Brasil:",["fica no meio de uma placa tectônica, longe das bordas onde as placas se chocam","não tem crosta terrestre","fica perto da Linha do Equador","tem muitos rios, que absorvem os tremores"],0,"A crosta é dividida em placas. Os terremotos fortes acontecem nas bordas, onde elas se chocam ou se afastam. O Brasil fica no meio da placa Sul-Americana."],
+["Qual destes é um fenômeno causado pela ação humana?",["Terremoto","Erosão acelerada depois do desmatamento de uma encosta","Eclipse do Sol","Erupção de vulcão"],1,"Sem vegetação, a chuva leva o solo com facilidade. Terremoto, eclipse e vulcão são fenômenos naturais."],
+["Uma estudante de Salvador percebeu que, em dezembro, o Sol se põe mais tarde do que em junho. Isso acontece porque:",["em dezembro a Terra gira mais devagar","em junho a Terra está mais perto do Sol","em dezembro, por causa da inclinação do eixo, o hemisfério Sul fica mais voltado para o Sol e os dias ficam mais longos","em dezembro há horário de verão em todo o Brasil"],2,"Em dezembro é verão no hemisfério Sul: ele recebe mais luz e os dias são mais longos. A rotação não muda de velocidade, e o horário de verão não existe mais no Brasil desde 2019."]
+]},
+{a:[["0JlOENr-1Sk","Meio ambiente e sustentabilidade (Encceja fundamental)","CEMEAC","15 min"],["dXTo4rw-oro","Ciclo da água","Descomplica","4 min"]],
+q:[
+["Uma fábrica de papel usa madeira de eucalipto plantado, em vez de cortar mata nativa. Uma cooperativa recolhe papel usado para reciclar. As duas ações ajudam o ambiente porque:",["diminuem a retirada de madeira das florestas nativas","acabam com o uso de água na fabricação","transformam papel em plástico","deixam o papel mais caro"],0,"O papel é feito de celulose, que vem da madeira. Usar árvores plantadas e reaproveitar papel reduz a pressão sobre as florestas nativas."],
+["Uma garrafa PET leva centenas de anos para se decompor. Uma campanha propõe trocar as garrafinhas descartáveis por garrafas reutilizáveis. Além de reduzir o lixo, a campanha economiza:",["ferro, usado para fazer o plástico","areia, usada nas garrafas PET","madeira, usada no plástico","petróleo, matéria-prima da maior parte dos plásticos"],3,"O plástico é feito a partir do petróleo, recurso não renovável. Menos garrafas descartáveis significa menos petróleo usado. Areia é matéria-prima do vidro."],
+["A água do mar vira chuva porque:",["o vento leva a água do mar até as nuvens","as nuvens se formam do sal do mar","ela evapora com o calor do Sol, condensa formando nuvens e cai como chuva","a água do mar sobe pelos rios"],2,"É o ciclo da água: evaporação, condensação e precipitação. O sal fica no mar, por isso a chuva é doce."],
+["O desmatamento da Amazônia pode diminuir as chuvas em outras regiões do Brasil porque:",["as árvores impedem o vento","as árvores fazem sombra nas nuvens","sem árvores a terra fica mais fria","as árvores liberam muito vapor de água, que ajuda a formar nuvens e chuva"],3,"As plantas transpiram e devolvem vapor ao ar. Essa umidade forma os “rios voadores” que levam chuva a outras regiões."],
+["Proteger as nascentes e a vegetação na beira dos rios é importante porque:",["deixa os rios mais rasos","garante água nos rios e para o abastecimento das cidades","impede os peixes de subir o rio","aumenta a erosão"],1,"Nascentes protegidas e mata ciliar mantêm o rio com água e evitam que terra entupa o leito (assoreamento)."],
+["Observe a origem da energia elétrica de um país fictício: carvão 40%, petróleo 20%, gás natural 15%, hidrelétrica 15%, solar e eólica 10%. Que porcentagem da energia elétrica desse país vem de fontes renováveis?",["75%","10%","25%","40%"],2,"Renováveis: hidrelétrica (15%) + solar e eólica (10%) = 25%. Carvão, petróleo e gás são fósseis (75%)."],
+["Qual destas atitudes é um exemplo de uso sustentável da água?",["Reaproveitar a água da máquina de lavar para lavar o quintal","Lavar a calçada com mangueira todo dia","Deixar a torneira aberta ao escovar os dentes","Jogar óleo de cozinha na pia"],0,"Reaproveitar água economiza um recurso limitado. As outras atitudes desperdiçam ou poluem."],
+["Reciclar latas de alumínio é vantajoso porque:",["o alumínio é um material que não existe na natureza","a lata reciclada vira papel","reciclar gasta mais energia que produzir alumínio novo","economiza energia e minério (bauxita), além de gerar renda para catadores"],3,"Produzir alumínio a partir da lata usada gasta muito menos energia que a partir do minério."],
+["Apenas cerca de 3% da água do planeta é doce, e a maior parte dela está congelada nas geleiras. Isso mostra que:",["há água doce de sobra para sempre","a água própria para consumo é limitada e precisa ser economizada","a água do mar pode ser bebida","as geleiras são a principal fonte de água das cidades"],1,"Pouca água está disponível em rios, lagos e lençóis subterrâneos. Por isso é preciso cuidar e economizar."],
+["Uma escola recolhe, por mês, 120 kg de resíduos: 70 kg de restos de comida e cascas, 30 kg de papel e 20 kg de plástico. Se os restos orgânicos forem para uma composteira, a parte do lixo que deixa de ir para o aterro é:",["mais da metade","cerca de um quarto","cerca de um terço","todo o lixo"],0,"Orgânicos: 70 kg de 120 kg. Metade de 120 é 60, e 70 é mais que isso (cerca de 58%). Na composteira, esses restos viram adubo."]
+]}
+];
+
+// Aulas e questões de Linguagens. Mesma ordem dos grupos de C['Linguagens'] no index.html.
+// Os textos das questões foram escritos para este material, exceto os trechos de Gonçalves Dias (1843) e Castro Alves (1869), em domínio público.
+window.Q=window.Q||{};
+Q['Linguagens']=[
+{a:[["YZ_xKcTuIAw","Gênero publicitário (Encceja fundamental)","CEMEAC","17 min"],["l-tzxMaw8ew","Funções da linguagem (Encceja fundamental)","CEMEAC","23 min"]],
+q:[
+["<blockquote>LEVE 3, PAGUE 2! Só neste sábado. Supermercado Bom Preço.</blockquote>A finalidade principal desse texto é:",["informar a história do supermercado","convencer o leitor a ir comprar","ensinar a fazer compras","contar uma história divertida"],1,"É um anúncio publicitário: a oferta e o prazo curto (“só neste sábado”) servem para levar o cliente à loja."],
+["Leia o texto:<blockquote>A Defesa Civil alerta: previsão de chuva forte em Salvador entre quinta e sábado. Evite áreas de encosta e, em caso de emergência, ligue 199.</blockquote>O objetivo principal desse texto é:",["contar uma história sobre a chuva","orientar a população sobre como agir diante de um risco","vender um serviço de emergência","expressar a opinião da Defesa Civil sobre o clima"],1,"O texto avisa sobre um perigo e diz o que fazer (evitar encostas, ligar 199). É um texto de orientação, de utilidade pública."],
+["<blockquote>Sem água parada, sem dengue. Faça a sua parte!</blockquote>Esse cartaz é uma campanha de utilidade pública porque:",["quer mudar o comportamento da população em benefício de todos","quer vender um produto","conta a história de um mosquito","informa o resultado de um jogo"],0,"Campanhas de utilidade pública não vendem nada: tentam mudar atitudes para o bem coletivo."],
+["Numa propaganda de café, aparece uma família sorrindo à mesa do café da manhã. Essa imagem serve para:",["mostrar como se planta café","informar o preço do café","ensinar a preparar café","associar o produto a sentimentos bons, como união e alegria"],3,"A publicidade liga o produto a emoções e valores para que o consumidor queira comprá-lo."],
+["Uma rádio comunitária de uma cidade pequena do sertão transmite avisos do posto de saúde, músicas de artistas da região e notícias dos bairros. A importância desse meio de comunicação para a comunidade é:",["substituir a escola","transmitir apenas propaganda de grandes empresas","dar espaço aos assuntos locais, que raramente aparecem nos grandes jornais e emissoras","alcançar principalmente o público de outros países"],2,"A rádio comunitária fala do que interessa àquele lugar e dá voz a quem mora ali. Os grandes meios de comunicação quase nunca tratam desses assuntos."],
+["Leia a placa de um parque:<blockquote>Lixo no chão, não! O parque é de todos. Use as lixeiras.</blockquote>Ao usar a frase “O parque é de todos”, a placa procura:",["informar quem é o dono do parque","convencer o leitor apelando para a responsabilidade de cada um com o que é coletivo","proibir a entrada de visitantes","divertir o leitor com uma piada"],1,"A frase lembra que o espaço é compartilhado: sujar prejudica todo mundo. É um argumento para mudar a atitude do leitor."],
+["Uma pessoa recebe no celular uma mensagem alarmante, sem fonte, dizendo “compartilhe com todos!”. A atitude mais adequada é:",["conferir a informação em sites confiáveis antes de compartilhar","compartilhar logo, para avisar todo mundo","acreditar, porque veio de um conhecido","responder com outra notícia sem fonte"],0,"Mensagem sem fonte e com pedido urgente de compartilhamento é sinal de notícia falsa. Verifique antes."],
+["Uma placa mostra o desenho de um cigarro aceso cortado por uma faixa vermelha. Ela comunica:",["venda de cigarros","área para fumantes","fumaça perigosa","que é proibido fumar, usando linguagem não verbal"],3,"A placa não tem palavras: é linguagem não verbal. A faixa vermelha cortando o desenho indica proibição."],
+["<blockquote>Banco Futuro: seu dinheiro em boas mãos.</blockquote>No slogan, a expressão “em boas mãos” significa:",["que o banco tem funcionários com mãos bonitas","que o dinheiro é entregue em mãos","que o dinheiro está seguro e bem cuidado","que o banco empresta dinheiro"],2,"É uma expressão figurada: “em boas mãos” quer dizer bem cuidado, em segurança."],
+["Leia o slogan de uma campanha:<blockquote>Doe sangue. Doe vida.</blockquote>A repetição de “doe” e a troca de “sangue” por “vida” servem para:",["mostrar que doar sangue pode salvar vidas, deixando a mensagem mais forte e fácil de lembrar","informar o horário da doação","criticar quem não doa sangue","explicar como o sangue é coletado"],0,"A estrutura repetida dá ritmo, e a troca de palavra mostra a consequência da doação: quem doa sangue ajuda a salvar uma vida."]
+]},
+{a:[["jfMC6rj5QxQ","Análise das questões de Inglês do Encceja fundamental","CEJA Virtual","11 min"]],
+q:[
+["<blockquote>SALE! 50% OFF all shoes. This weekend only.</blockquote>O cartaz anuncia:",["venda de roupas usadas","sapatos com 50% de desconto, só neste fim de semana","que a loja vai fechar","vagas de emprego para vendedores"],1,"“Sale” é liquidação, “50% off” é 50% de desconto, “shoes” são sapatos e “this weekend only”, só neste fim de semana."],
+["<blockquote>NO PARKING — Fire exit</blockquote>A placa informa que:",["há estacionamento grátis","o local é um corpo de bombeiros","é proibido estacionar, porque ali é saída de incêndio","é proibido fazer fogo"],2,"“No parking” = proibido estacionar. “Fire exit” = saída de incêndio. “Fire” lembra fogo, mas a placa fala da saída."],
+["<blockquote>— Mom, I’m hungry!<br>— There’s an apple on the table.</blockquote>Na tirinha, a mãe sugere que o filho:",["coma a maçã que está na mesa","arrume a mesa","vá ao mercado","espere o jantar"],0,"“Hungry” = com fome. “There’s an apple on the table” = há uma maçã na mesa."],
+["<blockquote>The hospital needs volunteers.</blockquote>Mesmo sem saber inglês, as palavras parecidas com o português ajudam a entender que:",["o hospital está fechado","o hospital tem muitos médicos","o hospital vende remédios","o hospital precisa de voluntários"],3,"“Hospital” e “volunteers” (voluntários) são cognatos: palavras parecidas nas duas línguas. “Needs” = precisa."],
+["<blockquote>Mix the eggs and sugar. Add the flour. Bake for 30 minutes.</blockquote>Esse texto é:",["uma notícia","uma receita, com instruções","um poema","uma propaganda de ovos"],1,"Verbos de comando (mix = misture, add = acrescente, bake = asse) e ingredientes mostram que é uma receita."],
+["Leia o aviso num aeroporto:<blockquote>Departures — Gate 5. Boarding starts at 10:30.</blockquote>Uma passageira que vai embarcar deve:",["esperar a chegada de um voo às 10h30","ir ao portão 5, porque o embarque começa às 10h30","ir à saída 5 às 5h","buscar a bagagem no portão 10"],1,"“Departures” = partidas; “gate” = portão; “boarding starts at” = o embarque começa às. O aviso é para quem vai embarcar, não para quem chega."],
+["<blockquote>Free English classes! Every Tuesday, 7 p.m., at the City Library.</blockquote>Quando e onde acontecem as aulas?",["Toda terça-feira, às 19h, na biblioteca da cidade","Todo domingo, às 7h, na escola","Toda terça-feira, às 7h, no hospital","Só uma vez, na prefeitura"],0,"“Every Tuesday” = toda terça; “7 p.m.” = 7 da noite (19h); “City Library” = biblioteca da cidade. “Free” = grátis."],
+["<blockquote>Keep calm and drink water. Your body needs 2 liters a day.</blockquote>A mensagem recomenda:",["beber 2 copos de água por semana","ficar calmo e não beber água","dormir 2 horas por dia","beber 2 litros de água por dia"],3,"“Drink water” = beba água; “your body needs 2 liters a day” = seu corpo precisa de 2 litros por dia."],
+["<blockquote>Hi Ana, I can’t go to the party tomorrow. I’m sick. Sorry! — Leo</blockquote>Leo escreveu a mensagem para:",["convidar Ana para uma festa","avisar que não vai à festa porque está doente","pedir um remédio","dizer que a festa foi ótima"],1,"“I can’t go” = não posso ir; “tomorrow” = amanhã; “I’m sick” = estou doente; “sorry” = desculpe."],
+["<blockquote>Shake well before use. Keep out of reach of children.</blockquote>Essas instruções, comuns em rótulos, pedem para:",["usar o produto em crianças","guardar o produto na geladeira","agitar bem antes de usar e manter longe do alcance de crianças","não abrir a embalagem"],2,"“Shake well before use” = agite bem antes de usar. “Keep out of reach of children” = mantenha fora do alcance de crianças."]
+]},
+{a:[["Uc8W0mre-94","Prepara Encceja: Educação Física, aula 1","Escola Paz","10 min"]],
+q:[
+["Leia:<blockquote>Na roda de capoeira, o berimbau comanda o jogo. Quando o toque é lento, os movimentos são mais baixos e cadenciados; quando o toque acelera, o jogo fica mais rápido. (Texto criado para estudo.)</blockquote>Pelo texto, na capoeira:",["a música é só um enfeite, sem relação com os movimentos","o berimbau serve para marcar os pontos de cada jogador","a música e os movimentos estão ligados, porque o ritmo do berimbau orienta o jogo","o jogo é sempre rápido"],2,"O texto mostra que o toque do berimbau muda o jeito de jogar. A capoeira reúne luta, dança e música ao mesmo tempo."],
+["O futebol chegou ao Brasil no fim do século XIX como esporte de clubes da elite. Com o tempo, passou a ser jogado nas ruas e nos campos de várzea por todo o povo. Isso mostra que:",["o futebol nunca mudou","só os ricos podem jogar futebol","as práticas corporais mudam de sentido conforme a sociedade","o futebol é um esporte de origem indígena"],2,"Uma mesma prática pode mudar de significado e de quem a pratica ao longo da história."],
+["Revistas e redes sociais mostram corpos muito magros ou muito musculosos como o “ideal”. Uma leitura crítica dessa situação é:",["todos devem seguir esse padrão a qualquer custo","esse padrão sempre existiu e nunca vai mudar","só pessoas magras podem fazer esporte","os padrões de beleza mudam com a época e podem prejudicar a saúde quando impostos"],3,"Os padrões de corpo variam com o tempo e a cultura. Buscar um padrão a qualquer custo pode levar a dietas perigosas e sofrimento."],
+["Uma pesquisa com adolescentes mostrou que os que praticavam esporte três vezes por semana dormiam melhor e relatavam menos ansiedade do que os que não praticavam. Pelo texto, a atividade física regular:",["só traz benefícios para os músculos","causa ansiedade nos adolescentes","só funciona se for praticada todos os dias","pode trazer benefícios também para o sono e para a saúde mental"],3,"Os resultados falam de sono e de ansiedade, não só do corpo. E o grupo treinava três vezes por semana, não todos os dias."],
+["A corrida de toras é uma prática tradicional de povos indígenas como os Xavante e os Krahô. Ela mostra que:",["só existe esporte quando há competição internacional","os indígenas não praticam atividades físicas","as práticas corporais podem estar ligadas à cultura e aos rituais de um povo","a corrida de toras é um esporte olímpico"],2,"Para esses povos, a corrida tem sentido cultural e ritual, não só de competição."],
+["Nos Jogos Paralímpicos, atletas cegos correm presos a um guia por uma cordinha, e no futebol de cegos a bola tem guizos que fazem barulho. Essas adaptações mostram que:",["as regras do esporte podem ser adaptadas para garantir a participação de todos","atletas com deficiência não competem de verdade","o guia é quem vence a prova","o esporte adaptado não tem regras"],0,"As adaptações permitem que o atleta use outros sentidos (audição, tato) e dispute de igual para igual. É inclusão, com regras próprias."],
+["Leia:<blockquote>O frevo nasceu no Recife, no fim do século XIX, misturando a música das bandas militares, passos da capoeira e improvisos dos foliões de rua. Hoje é dançado no Carnaval com pequenas sombrinhas coloridas. (Texto criado para estudo.)</blockquote>O texto mostra que o frevo:",["é uma dança que surgiu da mistura de práticas culturais de um lugar e de uma época","foi trazido pronto da Europa","é dançado apenas em competições","não tem relação com o Carnaval"],0,"O frevo nasceu no Brasil, da mistura de várias práticas (banda militar, capoeira, improviso de rua). As danças carregam a história de onde surgiram."],
+["Num jogo, um atleta para a jogada para ajudar um adversário machucado e depois cumprimenta o time rival. Essas atitudes são exemplos de:",["fair play (jogo limpo) e respeito","falta grave","desinteresse pelo jogo","regra obrigatória de todos os esportes"],0,"Fair play é jogar com respeito ao adversário, ao árbitro e às regras."],
+["A televisão transformou alguns esportes em grandes negócios. Um efeito disso é:",["os jogos acontecerem sempre de manhã","o fim das competições","os horários dos jogos serem marcados pela audiência e os salários de atletas famosos ficarem muito altos","os atletas não serem mais pagos"],2,"Com dinheiro da TV e dos patrocínios, a audiência passa a influenciar horários, regras e salários."],
+["Algumas empresas fazem pausas para alongamento durante o expediente (ginástica laboral). O objetivo é:",["aumentar o cansaço","prevenir lesões e diminuir o cansaço no trabalho","substituir o horário de almoço","treinar atletas profissionais"],1,"Alongar e mudar de posição evita dores e lesões como a LER e melhora o bem-estar."]
+]},
+{a:[["pzBKdghhAQY","Função da arte: resumo de Artes para o Encceja","Curso Enem Gratuito","16 min"]],
+q:[
+["O quadro Abaporu (1928), de Tarsila do Amaral, mostra uma figura com pés e mãos enormes e cabeça pequena. Ele se tornou símbolo do:",["Barroco mineiro","Modernismo brasileiro","Renascimento italiano","Impressionismo francês"],1,"Tarsila foi uma das principais artistas do Modernismo. O Abaporu inspirou o Movimento Antropofágico."],
+["O grafite nos muros das cidades pode ser entendido como:",["sujeira, sempre","arte que só existe em museus","uma forma de arte urbana que muitas vezes expressa críticas sociais","propaganda de empresas"],2,"O grafite é arte de rua e muitas vezes comenta a realidade da cidade. (Pichação é outra coisa.)"],
+["Leia:<blockquote>O Olodum, bloco afro de Salvador criado em 1979, mistura samba, reggae e ritmos africanos tocados com tambores. Além da música, o grupo desenvolve projetos sociais e de valorização da cultura negra no Pelourinho. (Texto criado para estudo.)</blockquote>O texto mostra que a arte do Olodum:",["serve apenas para entreter turistas","rejeita influências de outros países","é tocada somente com instrumentos elétricos","une expressão musical e afirmação da identidade afro-brasileira"],3,"O texto liga a música (tambores, ritmos africanos) a projetos de valorização da cultura negra. A arte também é forma de afirmar identidade."],
+["O quadro Guernica, de Pablo Picasso (1937), retrata o bombardeio de uma cidade espanhola durante uma guerra. A obra é:",["uma propaganda de guerra","um retrato de família","uma paisagem tranquila","uma denúncia dos horrores da guerra"],3,"Figuras gritando e corpos despedaçados mostram o sofrimento. A arte também serve para defender os direitos humanos."],
+["O samba de roda do Recôncavo Baiano foi reconhecido como patrimônio cultural porque:",["é uma dança recente, criada para a TV","expressa a cultura e a memória afro-brasileira","só existe em outros países","é tocado apenas com instrumentos elétricos"],1,"O samba de roda vem da herança africana no Recôncavo e foi reconhecido pelo Iphan e pela UNESCO."],
+["Numa peça de teatro de rua, os atores conversam com o público, pedem ajuda para resolver a história e mudam algumas falas conforme a reação das pessoas. Isso só é possível porque o teatro:",["é gravado antes e exibido depois","acontece ao vivo, com atores e público no mesmo espaço","não tem roteiro nenhum","é feito sem figurino"],1,"No teatro, a apresentação acontece naquele momento, diante do público, e por isso pode reagir a ele. Filme e novela são gravados antes."],
+["Num filme de suspense, a mesma cena de uma pessoa abrindo uma porta foi exibida duas vezes: primeiro com música suave, depois com música grave e lenta. O público achou a segunda versão muito mais assustadora. Isso mostra que a trilha sonora:",["não interfere no sentido da cena","substitui as falas dos personagens","cria clima e muda a emoção que o espectador sente","serve só para preencher o silêncio"],2,"A imagem era a mesma; só a música mudou, e com ela a emoção do público. A trilha sonora é parte da linguagem do cinema."],
+["Para muitos povos indígenas, a pintura corporal:",["indica identidade, momentos de ritual e comunicação dentro do grupo","é só enfeite, sem significado","foi copiada da TV","só é usada em festas para turistas"],0,"Os desenhos e cores têm significados: podem indicar o povo, o momento da vida ou o ritual."],
+["Uma fotografia de jornal mostra crianças trabalhando num lixão. Essa imagem pode ser usada como:",["propaganda turística","decoração de festa","denúncia social","manual de instruções"],2,"Fotografia também é linguagem: essa imagem denuncia o trabalho infantil e a pobreza."],
+["Leia a estrofe (criada para estudo):<blockquote>Meu povo, preste atenção<br>No que agora vou contar:<br>Foi lá no meu sertão<br>Que a chuva veio salvar.</blockquote>As características que aproximam essa estrofe da literatura de cordel são:",["linguagem científica e uso de gráficos","versos rimados, linguagem popular e um narrador que conversa com o público","parágrafos longos com argumentos","ausência de rimas e linguagem formal"],1,"O cordel é escrito em versos com rima (atenção/sertão, contar/salvar), linguagem do povo e um narrador que chama o leitor (“Meu povo, preste atenção”)."]
+]},
+{a:[["G1O9WMNUU4g","Texto literário (Encceja fundamental)","CEMEAC","22 min"]],
+q:[
+["<blockquote>Minha terra tem palmeiras,<br>Onde canta o Sabiá;<br>As aves, que aqui gorjeiam,<br>Não gorjeiam como lá.<br><small>(Gonçalves Dias, “Canção do exílio”, 1843)</small></blockquote>O sentimento principal do poema é:",["raiva da natureza","saudade da terra natal","alegria por estar viajando","medo dos pássaros"],1,"O poeta, longe do Brasil, compara a terra onde está com a sua e diz que nada é tão bom quanto lá: é saudade."],
+["No mesmo poema de Gonçalves Dias (“As aves, que aqui gorjeiam, / Não gorjeiam como lá”), a palavra “lá” se refere:",["a Portugal","ao céu","ao Brasil, a terra do poeta","à floresta"],2,"O poeta escreveu em Portugal. “Aqui” é onde ele está; “lá” é a terra de que sente falta, o Brasil."],
+["<blockquote>Era um sonho dantesco… o tombadilho<br>Que das luzernas avermelha o brilho,<br>Em sangue a se banhar.<br><small>(Castro Alves, “O navio negreiro”, 1869)</small></blockquote>Castro Alves, poeta baiano, ficou conhecido como “o poeta dos escravos” porque:",["denunciou em seus poemas a violência da escravidão","era dono de navios negreiros","escrevia apenas poemas de amor","defendia o tráfico de pessoas"],0,"No poema, o navio que trazia africanos escravizados é descrito como um pesadelo de sangue e sofrimento."],
+["Leia o trecho (criado para estudo):<blockquote>Na fila do banco, ninguém conversa. Cada um olha o celular como quem reza. Até que a senha trava no painel, e de repente somos todos amigos de infância, reclamando juntos.</blockquote>O trecho tem características de crônica porque:",["parte de uma cena comum do dia a dia e a comenta com humor e observação","explica com detalhes técnicos o funcionamento de um banco","apresenta dados de uma pesquisa sobre filas","é escrito em versos rimados"],0,"A crônica pega um fato banal (a fila) e faz o leitor olhar para ele de outro jeito, muitas vezes com humor, como na mudança repentina das pessoas."],
+["Leia o início de um conto (criado para estudo):<blockquote>Naquela noite de São João, enquanto a fogueira estalava no terreiro, Zefinha decidiu que fugiria antes do amanhecer.</blockquote>Nesse trecho, já aparecem:",["apenas o narrador, sem personagens","apenas o espaço, sem indicação de tempo","uma lista de instruções","personagem, tempo e espaço da narrativa"],3,"Personagem: Zefinha. Tempo: noite de São João, antes do amanhecer. Espaço: o terreiro. O enredo começa com a decisão de fugir."],
+["Leia os versos de Olavo Bilac (1888):<blockquote>“Ora (direis) ouvir estrelas! Certo<br>Perdeste o senso!” E eu vos direi, no entanto,<br>Que, para ouvi-las, muita vez desperto<br>E abro as janelas, pálido de espanto...</blockquote>Diante de quem acha que ele “perdeu o senso”, o eu lírico:",["concorda que enlouqueceu","defende que consegue “ouvir estrelas”, isto é, sentir a beleza do céu de um jeito especial","pede que fechem as janelas","explica cientificamente o brilho das estrelas"],1,"O “no entanto” marca a resposta: ele mantém o que disse e conta que acorda e abre as janelas para “ouvi-las”. “Ouvir estrelas” é linguagem figurada para uma sensibilidade intensa."],
+["<blockquote>Eu nunca tinha visto o mar. Quando cheguei à praia, fiquei parada, sem palavras.</blockquote>Nesse trecho, o narrador:",["participa da história e conta em 1ª pessoa","não aparece na história","é um animal","fala com o leitor em 3ª pessoa"],0,"“Eu”, “cheguei”, “fiquei”: o narrador é personagem e conta o que viveu."],
+["Leia os versos de Casimiro de Abreu (1859):<blockquote>Oh! que saudades que tenho<br>Da aurora da minha vida,<br>Da minha infância querida<br>Que os anos não trazem mais!</blockquote>A expressão “aurora da minha vida” se refere:",["ao nascer do sol que o poeta via da janela","ao momento presente do poeta","à infância, o começo da vida","à velhice"],2,"Aurora é o começo do dia; “aurora da vida” é o começo da vida, a infância, como o próprio verso seguinte confirma. É linguagem figurada."],
+["Leia a sinopse:<blockquote>Capitães da Areia (1937), de Jorge Amado, acompanha um grupo de meninos abandonados que vivem num trapiche no cais de Salvador e sobrevivem de pequenos furtos. O romance mostra a fome e a violência, mas também a amizade e os sonhos desses garotos. (Sinopse criada para estudo.)</blockquote>Pela sinopse, uma intenção do romance é:",["divertir o leitor com aventuras sem relação com a realidade","ensinar a história da fundação de Salvador","defender que os meninos sejam presos","denunciar a situação de abandono de crianças pobres na cidade"],3,"A obra mostra a dura realidade dos meninos sem esquecer a humanidade deles: é uma literatura de denúncia social."],
+["Na frase “Seus olhos eram duas estrelas”, o autor usa:",["linguagem literal, ao pé da letra","um erro de português","linguagem figurada (metáfora)","uma informação científica"],2,"Os olhos não são estrelas de verdade: a comparação sugere que brilham. Isso é linguagem figurada."]
+]},
+{a:[["aa3kTeBZDVg","Gêneros textuais para o Encceja","Português Fácil","14 min"]],
+q:[
+["<blockquote>Ingredientes: 2 xícaras de farinha, 3 ovos, 1 xícara de leite.<br>Modo de preparo: bata tudo no liquidificador e asse por 40 minutos.</blockquote>Esse texto pertence ao gênero:",["receita","notícia","poema","carta"],0,"Lista de ingredientes e modo de preparo com verbos de comando são marcas da receita."],
+["Leia a notícia (criada para estudo):<blockquote>Um incêndio atingiu na madrugada desta terça-feira um galpão de reciclagem no bairro de Pirajá, em Salvador. Ninguém ficou ferido. Segundo os bombeiros, o fogo pode ter começado por um curto-circuito.</blockquote>O trecho que responde à pergunta “por quê?” é:",["“na madrugada desta terça-feira”","“um galpão de reciclagem”","“ninguém ficou ferido”","“pode ter começado por um curto-circuito”"],3,"A notícia responde o quê (incêndio), quando (madrugada de terça), onde (Pirajá) e por quê (curto-circuito, segundo os bombeiros)."],
+["Uma charge mostra um político discursando num palanque: “Vamos acabar com as enchentes!”. Atrás dele, a mesma rua alagada de sempre, e uma placa com a legenda: “Promessa de campanha — 20º ano”. A crítica da charge é dirigida:",["a políticos que repetem a mesma promessa por muitos anos sem cumpri-la","às chuvas fortes da cidade","aos moradores da rua","aos fotógrafos de jornal"],0,"A charge usa humor para criticar um fato da vida pública. O “20º ano” mostra que a promessa se repete e o problema continua."],
+["Leia:<blockquote>Salvador, 3 de dezembro de 2026.<br>Querida vó, que saudade! Aqui está tudo bem, comecei a estudar para a prova. Logo vou te visitar.<br>Um beijo enorme, Carol.</blockquote>Esse texto é uma carta pessoal porque:",["informa um fato de interesse de toda a população","defende uma opinião com argumentos","tem data, saudação, linguagem próxima e despedida, dirigidas a alguém conhecido","ensina a fazer algo passo a passo"],2,"Data, saudação (“Querida vó”), assunto pessoal, despedida e assinatura: marcas da carta pessoal, escrita para alguém próximo."],
+["Leia a tirinha, descrita quadro a quadro:<br>Quadro 1: um menino diz à mãe: “Vou arrumar o meu quarto agora mesmo!”<br>Quadro 2: a mãe sorri, surpresa.<br>Quadro 3: o menino empurra tudo para debaixo da cama e diz: “Pronto, arrumado!”<br>O humor da tirinha está:",["na quebra de expectativa: o menino “arruma” escondendo a bagunça","na surpresa da mãe no segundo quadro","no tamanho do quarto","na pressa da mãe"],0,"O leitor espera uma arrumação de verdade, e o último quadro mostra o contrário. A quebra de expectativa é o recurso de humor mais comum nas tirinhas."],
+["Leia o trecho de uma bula:<blockquote>Posologia: tomar 1 comprimido a cada 12 horas, por 7 dias. Não use este medicamento sem orientação médica.</blockquote>Uma pessoa que leu a bula concluiu corretamente que:",["deve tomar 12 comprimidos por dia","pode parar no 2º dia, se já estiver melhor","deve tomar 7 comprimidos por dia","vai precisar de 14 comprimidos para o tratamento completo"],3,"A cada 12 horas são 2 comprimidos por dia. Em 7 dias: 2 × 7 = 14. A bula pede o tratamento completo."],
+["<blockquote>Vendo bicicleta aro 26, ótimo estado. R$ 350,00. Tratar pelo telefone do anúncio.</blockquote>Esse texto é um:",["poema","artigo de opinião","conto","anúncio classificado"],3,"Classificado é um anúncio curto de compra, venda ou serviço, com o essencial e uma forma de contato."],
+["Qual destes gêneros tem como objetivo principal CONVENCER o leitor de uma ideia?",["Receita","Artigo de opinião","Verbete de dicionário","Manual de instruções"],1,"O artigo de opinião defende um ponto de vista com argumentos. Os outros informam ou instruem."],
+["<blockquote>Caatinga (substantivo feminino): vegetação típica do semiárido nordestino, com plantas que perdem as folhas na seca.</blockquote>Esse texto é um:",["verbete de dicionário ou enciclopédia","diário","anúncio","poema"],0,"O verbete explica o sentido de uma palavra, com a classe gramatical e a definição."],
+["Leia:<blockquote>Querido diário, hoje foi o pior dia da semana. Errei a questão mais fácil do simulado e ainda perdi o ônibus. Amanhã eu tento de novo.</blockquote>Esse texto tem características do gênero diário porque:",["é escrito em 1ª pessoa e relata acontecimentos e sentimentos íntimos do dia","apresenta argumentos para convencer o leitor","relata um fato de interesse público, com fontes","dá instruções ao leitor"],0,"No diário, a pessoa escreve para si mesma, em 1ª pessoa, sobre o que viveu e sentiu naquele dia."]
+]},
+{a:[["XsN0e_xPyNI","Compreensão e interpretação de texto","Professor Noslen","33 min"]],
+q:[
+["<blockquote>Todo jovem deveria aprender a cozinhar. Quem cozinha come melhor, gasta menos e depende menos dos outros.</blockquote>Para convencer o leitor, o autor:",["conta uma história de ficção","apresenta vantagens práticas de cozinhar: saúde, economia e independência","usa dados de uma pesquisa científica","faz uma ameaça"],1,"A tese é “todo jovem deveria aprender a cozinhar”; os argumentos são as vantagens listadas na segunda frase."],
+["Um anúncio de loja começa assim: “Era uma vez um preço tão baixo que ninguém acreditava…”. O anúncio faz referência:",["a uma notícia de jornal","a uma receita","ao começo dos contos de fadas","a uma lei"],2,"“Era uma vez” lembra os contos de fadas. Quando um texto conversa com outro, chamamos de intertextualidade."],
+["Uma pesquisa divulgada diz que “refrigerante faz bem à saúde”. Depois se descobre que ela foi paga por uma fábrica de refrigerantes. O leitor crítico deve:",["desconfiar, porque quem pagou a pesquisa tem interesse no resultado","acreditar, porque toda pesquisa é verdadeira","compartilhar a pesquisa","comprar mais refrigerante"],0,"Sempre pergunte: quem escreveu? quem pagou? que interesse tem? Isso ajuda a perceber intenções escondidas."],
+["Dois jornais noticiaram o mesmo fato.<br>Jornal A: “Protesto de motoristas para o trânsito no centro”.<br>Jornal B: “Motoristas protestam contra a falta de segurança”.<br>Os títulos mostram que:",["um dos jornais inventou o fato","os dois jornais disseram exatamente a mesma coisa","os fatos aconteceram em dias diferentes","cada jornal destacou um aspecto diferente do mesmo fato"],3,"O jornal A destaca o transtorno no trânsito; o B, o motivo do protesto. A escolha do que destacar revela um ponto de vista."],
+["Qual destas frases expressa uma OPINIÃO, e não um fato?",["Salvador foi fundada em 1549.","Salvador é a cidade mais bonita do Brasil.","Salvador fica no litoral da Bahia.","Salvador foi a primeira capital do Brasil."],1,"“Mais bonita” é um julgamento pessoal; não dá para provar. As outras podem ser confirmadas em documentos e mapas."],
+["<blockquote>Que maravilha! Choveu bem no dia da praia.</blockquote>Nessa frase, a palavra “maravilha” tem sentido:",["literal, porque a pessoa adorou a chuva","científico","irônico, dizendo o contrário do que se sente","de pergunta"],2,"A pessoa está chateada com a chuva. Dizer “que maravilha” é ironia: usar uma palavra para expressar o oposto."],
+["Uma propaganda de creme dental diz: “recomendado por 9 em cada 10 dentistas”. Para convencer, ela usa:",["a opinião de especialistas (argumento de autoridade)","uma piada","uma ameaça ao consumidor","um poema"],0,"Citar especialistas faz o leitor confiar no produto. O leitor crítico pode perguntar: quem fez essa pesquisa?"],
+["A frase “Todo político é ladrão” tem um problema de argumentação porque:",["é uma pergunta","usa palavras difíceis","está escrita no passado","generaliza, sem provas, para todas as pessoas de um grupo"],3,"Generalização é tomar alguns casos como se valessem para todos. É um argumento fraco."],
+["<blockquote>Ana chegou em casa encharcada, com o guarda-chuva virado do avesso.</blockquote>Pelo texto, pode-se concluir que:",["Ana foi à praia","estava chovendo e ventando forte","Ana esqueceu o guarda-chuva","fazia sol"],1,"O texto não diz “chovia e ventava”, mas as pistas (encharcada, guarda-chuva virado) permitem deduzir. Isso é inferência."],
+["Uma manchete diz: “CHOCANTE: comer ovo pode matar!”. O texto explica, no fim, que se trata de um caso raro de alergia. A manchete:",["resume bem o texto","é neutra","exagera para chamar a atenção e atrair cliques","é uma receita"],2,"Manchete sensacionalista exagera para atrair o leitor. Leia o texto inteiro antes de tirar conclusões."]
+]},
+{a:[["-bf3DsWxAf4","Variação linguística (Encceja fundamental)","CEMEAC","19 min"]],
+q:[
+["<blockquote>Oxe, painho, tô arretada de fome!</blockquote>A fala mostra marcas de:",["variação regional, comum no Nordeste","erro de português que deve ser corrigido","linguagem científica","português de Portugal"],0,"“Oxe”, “painho” e “arretada” são marcas do falar nordestino. Variação não é erro."],
+["Um jovem escreveu, num e-mail para uma empresa onde quer trabalhar: “E aí, beleza? Tô mandando meu currículo, dá uma olhada aí.” A linguagem do e-mail é inadequada porque:",["usa palavras em inglês","e-mails não podem ter saudação","a situação, profissional, pede uma linguagem mais formal","currículos não podem ser enviados por e-mail"],2,"A gíria não é “errada”, mas não combina com a situação. Num contato profissional espera-se algo como: “Prezados, envio meu currículo para a vaga…”."],
+["Rir do jeito de falar de uma pessoa do interior ou de outra região é um exemplo de:",["variação histórica","preconceito linguístico","norma-padrão","linguagem científica"],1,"Preconceito linguístico é discriminar alguém pela forma como fala. Todas as variedades têm regras e valor."],
+["“Mandioca”, “aipim” e “macaxeira” são nomes da mesma raiz em diferentes partes do Brasil. Isso mostra:",["que só uma das palavras está certa","que são três plantas diferentes","que a língua nunca muda","a variação regional do vocabulário"],3,"A mesma coisa pode ter nomes diferentes conforme a região. Todas as formas estão corretas."],
+["Leia a conversa entre dois amigos:<blockquote>— Mano, o show foi top demais!<br>— Pior que foi, véi!</blockquote>Nessa conversa, a expressão “pior que foi” significa que o segundo amigo:",["concorda: o show foi muito bom","achou o show ruim","não foi ao show","acha que o show foi cancelado"],0,"Na fala informal, sobretudo no Nordeste, “pior que…” quer dizer “é verdade que…”. O sentido vem do contexto, não do significado literal de “pior”."],
+["A expressão “vossa mercê” virou “vosmecê”, depois “você”, e hoje muita gente diz “cê”. Isso mostra que:",["a língua está ficando errada","só os jovens falam errado","a língua muda com o tempo","“você” é uma palavra estrangeira"],2,"É a variação histórica: as línguas se transformam ao longo do tempo."],
+["Os estudiosos da língua costumam dizer que, mais do que “certo” ou “errado”, o jeito de falar pode ser:",["bonito ou feio","adequado ou inadequado à situação","rico ou pobre","antigo ou moderno"],1,"Cada situação pede uma linguagem: a de casa é diferente da de uma entrevista. O importante é adequar."],
+["Abreviações como “vc”, “tbm” e “kkk” numa conversa de WhatsApp entre amigos são:",["proibidas em qualquer situação","adequadas também em documentos oficiais","sinal de que a pessoa não sabe escrever","adequadas a uma conversa rápida e informal, mas não a um documento oficial"],3,"Na conversa rápida, abreviar funciona. Num requerimento ou numa redação de prova, não."],
+["Um médico diz ao paciente: “O senhor teve um infarto agudo do miocárdio.” Ao perceber que o paciente não entendeu, ele explica: “O senhor teve um ataque do coração.” O médico mudou a forma de falar porque:",["a primeira frase estava gramaticalmente errada","quis esconder a gravidade do problema","a segunda frase é mais formal","adequou a linguagem ao ouvinte, trocando o termo técnico por um mais comum"],3,"“Infarto agudo do miocárdio” é jargão da medicina. Para ser entendido, o médico usou palavras do dia a dia, sem mudar a informação."],
+["Compare:<blockquote>“Nóis vai e nóis volta” — numa conversa entre amigos.<br>“Nós vamos e voltamos” — num requerimento à prefeitura.</blockquote>Sobre essas formas, é correto afirmar que:",["a primeira é errada em qualquer situação","a segunda segue a norma-padrão, esperada em textos formais como um requerimento","as duas são adequadas a qualquer situação","a norma-padrão é usada apenas na fala"],1,"As duas são formas da língua, mas cada situação pede uma. Num documento oficial espera-se a norma-padrão; numa conversa entre amigos, a forma popular é comum."]
+]},
+{a:[["xuIkJ8SULrE","Os melhores conectivos","Toda Matéria","5 min"],["WsY0MbTlPIY","Coesão e coerência","Professora Pamba","6 min"]],
+q:[
+["Leia o rótulo:<blockquote>Atenção: não consuma se a embalagem estiver violada. Lacre inviolável.</blockquote>Pelo sentido do prefixo “in-”, um lacre “inviolável” é aquele que:",["já foi aberto antes","não pode ser aberto sem deixar sinais","pode ser reaproveitado","é feito de vidro"],1,"O prefixo “in-” dá ideia de negação: inviolável = que não pode ser violado. Se o lacre estiver rompido, o produto pode ter sido mexido."],
+["Leia:<blockquote>Na colônia de pescadores, cada um tem seu ofício: o pescador, a marisqueira, o jangadeiro, o vendedor de peixe.</blockquote>Os sufixos “-dor” e “-eiro(a)” nessas palavras indicam:",["o lugar onde algo é guardado","o tamanho pequeno de algo","quem exerce uma atividade ou profissão","um sentimento"],2,"Pescador é quem pesca; marisqueira, quem tira mariscos; jangadeiro, quem conduz a jangada. Os sufixos formam nomes de profissão."],
+["Complete com o conectivo que dá ideia de OPOSIÇÃO: “Estudei muito, ______ não consegui terminar a prova.”",["mas","porque","portanto","e também"],0,"“Mas” liga duas ideias que se opõem: o esforço e o resultado inesperado."],
+["Em “Choveu muito; por isso, as ruas alagaram”, a expressão “por isso” indica:",["oposição","comparação","tempo","consequência"],3,"As ruas alagaram por consequência da chuva. Outras com o mesmo sentido: portanto, logo, assim."],
+["Em “Fiquei em casa porque estava doente”, a palavra “porque” indica:",["consequência","condição","oposição","causa"],3,"A doença é a causa (o motivo) de ficar em casa."],
+["Leia (texto criado para estudo):<blockquote>O cliente pediu um café coado, uma tapioca com queijo e um suco de cajá. O garçom anotou tudo e, minutos depois, voltou com a bandeja.</blockquote>As palavras “café”, “tapioca”, “suco”, “garçom” e “bandeja” ajudam o leitor a perceber que a cena acontece:",["numa sala de aula","num hospital","num estádio","numa lanchonete ou restaurante"],3,"Essas palavras pertencem ao mesmo campo de sentido, o de comida e atendimento. Mesmo sem o lugar ser dito, o leitor o deduz."],
+["Qual grupo de palavras tem o mesmo radical (a mesma “raiz”) de “terra”?",["terno, termo, terça","tela, teto, tema","terreno, terremoto, enterrar","tear, tecer, tecido"],2,"Terreno, terremoto e enterrar vêm de “terra”. As outras só começam com letras parecidas."],
+["<blockquote>A menina encontrou um gato na rua. Ela o levou para casa.</blockquote>A palavra “o” retoma:",["a rua","a menina","a casa","o gato"],3,"O pronome “o” substitui “o gato” para não repetir a palavra. Isso é coesão."],
+["Em “Embora estivesse cansado, ele foi trabalhar”, a palavra “embora” tem sentido de:",["causa","concessão: apesar de","finalidade","tempo"],1,"“Embora” = apesar de. O cansaço poderia impedir, mas não impediu."],
+["Leia:<blockquote>O rio está poluído, porém ainda há peixes nele.</blockquote>Para trocar “porém” por outra palavra sem mudar o sentido da frase, a melhor opção é:",["portanto","porque","mas","assim"],2,"“Porém” liga ideias opostas (poluído × ainda há peixes), assim como “mas”. “Portanto” e “assim” indicam conclusão; “porque”, causa."]
+]},
+{a:[["4UpEETazjFI","Como fazer a redação do Encceja","Português Fácil","4 min"],["ADC0VWwffMM","Aprenda redação em 5 minutos","Português Fácil","8 min"]],
+q:[
+
+]}
+];
+
+// Aulas e questões de História e Geografia. Mesma ordem dos grupos de C['História e Geografia'] no index.html.
+window.Q=window.Q||{};
+Q['História e Geografia']=[
+{a:[["UfHCYh_tB6c","Revisão: tudo o que cai em Ciências Humanas no Encceja","Vem de Humanas","24 min"],["lONqanOEC_k","Fontes históricas: o que são","Curso Enem Gratuito","5 min"]],
+q:[
+["Uma carta escrita por um soldado durante a guerra de independência, em 1823, é, para o historiador:",["uma obra de ficção sem valor","uma fonte histórica escrita","um mapa","uma fonte oral"],1,"Documentos, cartas, jornais e diários de época são fontes escritas que ajudam a entender o passado."],
+["Comparando uma foto de uma rua em 1950 (com carroças) e outra de hoje (com carros), mas com a mesma igreja no fundo, percebe-se:",["que nada mudou","que tudo mudou","mudanças (o transporte) e permanências (a igreja e o traçado da rua)","que a foto antiga é falsa"],2,"A História estuda o que muda e o que permanece ao longo do tempo."],
+["Observe a legenda de um mapa de chuvas da Bahia:<table><tr><th>Cor</th><th>Chuva por ano</th></tr><tr><td>Amarelo</td><td>menos de 600 mm</td></tr><tr><td>Verde-claro</td><td>de 600 a 1.200 mm</td></tr><tr><td>Verde-escuro</td><td>mais de 1.200 mm</td></tr></table>No mapa, o sertão aparece em amarelo e o litoral, em verde-escuro. Conclui-se que:",["chove mais no sertão do que no litoral","o litoral recebe mais chuva do que o sertão","as duas regiões recebem a mesma quantidade de chuva","não chove no sertão"],1,"Pela legenda, amarelo é menos de 600 mm e verde-escuro, mais de 1.200 mm. Chove pouco no sertão, mas chove: “nenhuma chuva” não aparece na legenda."],
+["Um gráfico mostra a parte da população brasileira que vive em cidades: 1950, 36%; 1980, 68%; 2010, 84%. O gráfico indica:",["queda da população urbana","população urbana sempre igual","que a maioria vive no campo hoje","crescimento contínuo da população urbana"],3,"De 36% para 84%: a maioria da população passou a morar em cidades."],
+["Para os portugueses, a chegada de 1500 foi chamada de “descobrimento”. Para os povos indígenas, ela foi:",["uma festa de boas-vindas","a invasão de um território onde já viviam","o descobrimento de outro continente","um acontecimento sem importância"],1,"O mesmo fato pode ter explicações diferentes conforme o ponto de vista de quem o viveu."],
+["As festas juninas, trazidas pelos portugueses, continuam fortes no Nordeste, mas ganharam forró, quadrilha e comidas de milho. Isso é exemplo de:",["ruptura total com o passado","algo que só existe em Portugal","permanência cultural com mudanças","uma festa inventada recentemente"],2,"A tradição permanece, mas se transforma com a cultura local."],
+["Qual é a ordem cronológica correta destes fatos?",["Abolição → Chegada dos portugueses → Constituição de 1988 → República","República → Abolição → Chegada dos portugueses → Constituição de 1988","Constituição de 1988 → República → Abolição → Chegada dos portugueses","Chegada dos portugueses (1500) → Abolição (1888) → República (1889) → Constituição (1988)"],3,"1500, 1888, 1889 e 1988. Linha do tempo sempre do mais antigo para o mais recente."],
+["Para escrever a história da festa de largo do seu bairro, um estudante entrevistou moradores antigos, fotografou bandeirolas e instrumentos guardados pela comunidade e consultou jornais da época. Ele usou, nessa ordem, fontes:",["escritas, orais e materiais","orais, materiais e escritas","materiais, escritas e orais","orais, escritas e materiais"],1,"Entrevista é fonte oral; objetos (bandeirolas, instrumentos) são fontes materiais; jornais são fontes escritas."],
+["Dois livros contam o mesmo fato histórico de formas diferentes. Isso acontece porque:",["cada autor tem um ponto de vista, usa fontes diferentes e escreve em uma época","um dos livros é sempre mentiroso","a História não tem fontes","os fatos mudam com o tempo"],0,"A interpretação depende de quem escreve, das fontes usadas e da época."],
+["O ano de 1888, da abolição da escravidão, pertence ao século:",["XVIII","XX","XIX","XVII"],2,"O século XIX vai de 1801 a 1900. Dica: tire os dois últimos números (18) e some 1: século XIX."]
+]},
+{a:[["BJ_2kN30OiE","O ciclo do açúcar (Encceja fundamental)","CEMEAC","17 min"],["Bipn_Z1PMMo","A abolição da escravidão (Encceja fundamental)","CEMEAC","17 min"]],
+q:[
+["Leia:<blockquote>Quando os portugueses chegaram, em 1500, viviam no território que hoje é o Brasil milhões de indígenas, divididos em centenas de povos, que falavam centenas de línguas diferentes.</blockquote>O texto permite concluir que:",["o território estava vazio quando os portugueses chegaram","os indígenas formavam um único povo, com uma única língua","havia grande diversidade de povos e culturas antes da chegada dos europeus","os indígenas chegaram depois dos portugueses"],2,"Centenas de povos e de línguas mostram uma enorme diversidade. A ideia de “descobrimento” ignora quem já vivia aqui."],
+["Leia o relato, adaptado, de um viajante europeu do século XVI:<blockquote>Os índios cortam o pau-brasil e o carregam nas costas até os navios, em troca de machados, facas e roupas.</blockquote>O relato descreve uma relação de troca chamada:",["escravidão de africanos","escambo, a troca de trabalho ou produtos por objetos, sem uso de dinheiro","trabalho assalariado com carteira assinada","imigração"],1,"No escambo, não há dinheiro: o trabalho dos indígenas era trocado por ferramentas e tecidos. Foi assim a exploração do pau-brasil no início da colonização."],
+["Nos séculos XVI e XVII, a principal atividade econômica no Nordeste, sobretudo na Bahia e em Pernambuco, era:",["a mineração de ouro","a produção de açúcar nos engenhos, com trabalho de africanos escravizados","o café","a indústria de tecidos"],1,"O açúcar era vendido para a Europa e dependia do trabalho forçado de africanos escravizados."],
+["Os quilombos, como o de Palmares, eram:",["fazendas de senhores de engenho","cidades portuguesas","aldeias de imigrantes","comunidades formadas por pessoas que fugiam da escravidão, uma forma de resistência"],3,"Palmares, liderado por Zumbi, resistiu por quase um século. Hoje, 20 de novembro é o Dia da Consciência Negra."],
+["A Lei Áurea (1888) acabou com a escravidão no Brasil, mas:",["deu terras a todos os libertos","garantiu escola para todos","não garantiu terra, emprego nem educação aos libertos, o que manteve a desigualdade","foi revogada no ano seguinte"],2,"Sem apoio, muitos libertos ficaram na pobreza. Isso ajuda a explicar desigualdades que existem até hoje."],
+["Leia:<blockquote>Entre 1880 e 1930, milhões de europeus, principalmente italianos, vieram para o Brasil. A maioria foi trabalhar nas fazendas de café de São Paulo.</blockquote>Um fator que explica essa imigração é:",["a necessidade de trabalhadores nas lavouras de café depois do fim da escravidão","a descoberta de ouro em Minas Gerais","a construção de Brasília","a seca no sertão nordestino"],0,"A escravidão acabou em 1888, e os fazendeiros de café buscaram trabalhadores europeus. O ouro de Minas é do século XVIII, e Brasília é de 1960."],
+["Entre os anos 1950 e 1970, muitos nordestinos migraram para o Sudeste em busca de:",["terras para plantar café","emprego nas indústrias e na construção civil","ouro","clima mais frio"],1,"A industrialização de São Paulo e do Rio atraiu milhões de migrantes."],
+["No século XVIII, a descoberta de ouro em Minas Gerais provocou:",["o fim da colonização","a independência imediata do Brasil","o abandono do litoral","a ida de muita gente para Minas e, em 1763, a mudança da capital de Salvador para o Rio de Janeiro"],3,"O Rio ficou mais perto das minas e do porto por onde o ouro saía."],
+["Um desafio ambiental atual do Brasil é o desmatamento da Amazônia, ligado principalmente:",["ao turismo de praia","à pesca no mar","à expansão de pastos e ao garimpo ilegal","à construção de escolas"],2,"Queimadas para abrir pastos e o garimpo ilegal destroem a floresta e ameaçam povos indígenas."],
+["Observe os principais produtos de exportação do Brasil ao longo do tempo:<br>Século XVI: pau-brasil → Séculos XVI e XVII: açúcar → Século XVIII: ouro → Século XIX e início do XX: café.<br>Uma característica comum a todos esses ciclos é que:",["a produção era voltada principalmente para o mercado externo","todos usavam trabalho assalariado","eram produzidos só no Sul do país","nenhum deles dependeu de trabalho escravizado"],0,"Todos esses produtos eram vendidos sobretudo para fora do país. O açúcar, o ouro e o café dependeram muito do trabalho de africanos escravizados."]
+]},
+{a:[["uHYgh89B67w","O que é bioma e quais são os 6 biomas brasileiros","IBGE Explica","6 min"],["8LHvThu2Dcc","Patrimônio histórico e cultural (Encceja fundamental)","CEMEAC","14 min"]],
+q:[
+["O ofício das baianas de acarajé foi registrado pelo Iphan como patrimônio cultural imaterial do Brasil. Esse registro protege:",["o prédio onde o acarajé é vendido","os saberes, o modo de fazer e os significados culturais ligados ao acarajé","apenas a receita, que não pode mais mudar","o preço do acarajé"],1,"Patrimônio imaterial é o que não se toca: saberes, rituais, roupas, modos de preparar e vender, transmitidos entre gerações."],
+["O Centro Histórico de Salvador (Pelourinho) é protegido como patrimônio porque:",["tem grande valor histórico e arquitetônico","é o bairro mais novo da cidade","fica longe do mar","foi construído no século XXI"],0,"Seus casarões e igrejas coloniais contam a história do Brasil. É Patrimônio Mundial da UNESCO."],
+["Leia:<blockquote>Bioma de clima semiárido, com chuvas irregulares, vegetação que perde as folhas na seca e cactos como o mandacaru. Ocupa grande parte do Nordeste e só existe no Brasil.</blockquote>O texto descreve a:",["Mata Atlântica","Pampa","Amazônia","Caatinga"],3,"Semiárido, plantas que perdem as folhas, mandacaru e “só no Brasil”: é a Caatinga."],
+["Qual bioma foi o mais devastado, por ocupar o litoral, onde vive a maior parte da população?",["Caatinga","Pampa","Pantanal","Mata Atlântica"],3,"Desde a colonização, cidades e plantações ocuparam a Mata Atlântica. Resta pouco da floresta original."],
+["Um agricultor do oeste da Bahia retirou a vegetação do Cerrado numa área próxima a nascentes para ampliar sua plantação. Anos depois, os riachos da região passaram a secar na época sem chuva. A explicação mais provável é que:",["a vegetação do Cerrado, com raízes profundas, ajudava a água da chuva a infiltrar no solo e abastecer as nascentes","o Cerrado consumia toda a água dos rios","as plantações produzem chuva","os riachos secaram por causa das marés"],0,"O Cerrado é o “berço das águas”: suas raízes profundas ajudam a água a entrar no solo e alimentar as nascentes. Sem a vegetação, a água escorre e não recarrega o lençol."],
+["No Pantanal, a vida segue o ritmo das águas: na cheia, os rios transbordam e alagam grandes áreas; na seca, as águas baixam e surgem pastos. Os pantaneiros levam o gado para as partes altas durante a cheia. Essa prática mostra:",["que o ser humano não consegue viver no Pantanal","que o Pantanal não tem estações","a adaptação das atividades humanas ao ciclo natural das águas","que as cheias destroem todo o bioma"],2,"Os moradores organizam o trabalho de acordo com a cheia e a seca. A cheia faz parte do bioma e renova os pastos."],
+["Numa cidade do sertão baiano, as chuvas se concentram de dezembro a março; de maio a outubro quase não chove, e a temperatura fica em torno de 26 °C o ano todo. Com base nesses dados, o período mais adequado para plantar feijão, que precisa de chuva para crescer, é:",["de dezembro a março","de maio a outubro","qualquer mês, porque a temperatura é a mesma","apenas em julho"],0,"O que muda ao longo do ano é a chuva, não a temperatura. A plantação sem irrigação deve acompanhar a época chuvosa."],
+["Cisternas que guardam a água da chuva nas casas do semiárido são exemplo de:",["poluição","desperdício de água","tecnologia que impede a chuva","tecnologia que ajuda a conviver com a seca"],3,"A água guardada na época das chuvas abastece a família nos meses secos."],
+["A erosão do solo aumenta quando:",["se plantam árvores","a vegetação é retirada","chove pouco","o solo é coberto por folhas"],1,"Sem plantas, a chuva bate direto no solo e o leva embora."],
+["Leia:<blockquote>O Bumba meu boi, no Maranhão, mistura elementos indígenas, africanos e portugueses. Conta a história de um boi que morre e ressuscita, com música, dança e muitos personagens.</blockquote>O texto mostra que essa festa:",["foi trazida pronta de Portugal","é uma competição esportiva","acontece só em museus","é fruto da mistura das culturas que formaram o Brasil"],3,"O texto cita três origens culturais que se juntaram numa só festa. Por isso o Bumba meu boi é patrimônio cultural do Brasil."]
+]},
+{a:[["z4n4BIIILBw","Cidadania e democracia (Encceja fundamental)","CEMEAC","16 min"]],
+q:[
+["A Constituição de 1988 ficou conhecida como “Constituição Cidadã” porque:",["foi escrita pelos militares","acabou com as eleições","ampliou os direitos sociais e garantiu liberdades depois da ditadura","proibiu o voto das mulheres"],2,"Ela garantiu direitos como saúde (SUS), educação e liberdade de expressão."],
+["Leia as regras do voto no Brasil:<blockquote>Obrigatório: alfabetizados de 18 a 70 anos.<br>Facultativo: analfabetos, maiores de 70 anos e jovens de 16 e 17 anos.</blockquote>Uma estudante de 16 anos que já tirou o título de eleitor conclui corretamente que:",["é obrigada a votar","pode votar se quiser, mas não é obrigada","não pode votar antes dos 18 anos","só pode votar em eleições municipais"],1,"Facultativo quer dizer opcional. Aos 16 e 17 anos o jovem pode votar em todas as eleições, mas não é obrigado."],
+["Leia:<blockquote>Em 1932, depois de décadas de campanha de movimentos como o liderado por Bertha Lutz, as mulheres conquistaram o direito de votar no Brasil.</blockquote>O texto mostra que esse direito:",["existia desde a Independência","foi concedido pelos portugueses","foi conquistado com a organização e a luta das mulheres","só foi garantido pela Constituição de 1988"],2,"O texto fala em “décadas de campanha”: o voto feminino foi uma conquista, e veio em 1932, muito antes de 1988."],
+["Leia um trecho do artigo 7º da Constituição:<blockquote>São direitos dos trabalhadores urbanos e rurais: [...] gozo de férias anuais remuneradas com, pelo menos, um terço a mais do que o salário normal.</blockquote>Um trabalhador que ganha R$ 1.800,00 por mês recebe, no mês de férias, pelo menos:",["R$ 1.800,00","R$ 600,00","R$ 3.600,00","R$ 2.400,00"],3,"Um terço de 1.800 é 600. Nas férias ele recebe o salário mais esse terço: 1.800 + 600 = R$ 2.400,00."],
+["Durante a ditadura militar no Brasil (1964–1985), houve:",["eleições diretas para presidente","censura, perseguição a opositores e fim das eleições diretas para presidente","ampla liberdade de imprensa","a criação do SUS"],1,"Foi um período sem democracia plena, com censura e repressão."],
+["Leia:<blockquote>Em 1984, milhões de pessoas foram às ruas no movimento Diretas Já. A emenda que previa eleição direta para presidente foi rejeitada no Congresso, e o voto direto para presidente só voltou em 1989.</blockquote>Pelo texto, o movimento:",["conseguiu eleições diretas no mesmo ano","mostrou a força da mobilização popular pela democracia, mesmo sem alcançar o objetivo naquele momento","defendia a volta da ditadura","aconteceu em uma só cidade"],1,"A emenda foi derrotada em 1984, mas a pressão popular ajudou a acelerar o fim da ditadura, e o voto direto voltou em 1989."],
+["Uma loja contratou um menino de 13 anos para trabalhar no caixa, das 8h às 18h. Segundo a Constituição e o ECA, essa situação é:",["proibida, porque menores de 16 anos não podem trabalhar, a não ser como aprendizes a partir dos 14","permitida, se a família concordar","permitida, desde que ele receba salário mínimo","proibida apenas aos domingos"],0,"O trabalho é proibido antes dos 16 anos, exceto como aprendiz a partir dos 14, com horário reduzido e tempo para a escola."],
+["A Constituição garante o direito à moradia, mas milhões de brasileiros vivem em moradias precárias. Isso mostra:",["que o direito não existe","que todos têm casa","que a Constituição é estrangeira","a diferença entre o direito garantido em lei e a realidade"],3,"Muitos direitos estão no papel mas ainda não chegam a todos. Por isso existem lutas sociais."],
+["Leia:<blockquote>Cidadania não é só votar. É também cumprir as leis, respeitar os direitos dos outros e participar da vida da comunidade.</blockquote>Uma atitude coerente com essa ideia é:",["participar de uma reunião da associação de moradores para discutir os problemas do bairro","deixar todas as decisões do bairro apenas para o prefeito","votar e depois não acompanhar o trabalho de quem foi eleito","só se interessar por política na época da eleição"],0,"O texto diz que cidadania vai além do voto: inclui participar. As outras alternativas reduzem a cidadania ao dia da eleição."],
+["Rampas de acesso, intérpretes de Libras e cotas em universidades são exemplos de:",["privilégios sem motivo","obras de decoração","políticas de inclusão para garantir igualdade de oportunidades","regras de trânsito"],2,"Elas buscam corrigir desigualdades e permitir que todos participem."]
+]},
+{a:[["ur8WaOyrvgg","Migração e êxodo rural (Encceja)","Conquiste Seus Sonhos","8 min"],["EPs91IKitlA","O que é cartografia","Toda Matéria","4 min"]],
+q:[
+["Segundo o IBGE, em 1950 cerca de 64% dos brasileiros viviam no campo; em 2010, apenas cerca de 16%. Essa mudança está ligada principalmente:",["ao êxodo rural, a saída de pessoas do campo para as cidades","à imigração de europeus","ao crescimento das florestas","à diminuição da população do país"],0,"A população rural caiu de 64% para 16% porque milhões de pessoas migraram do campo para as cidades, em busca de trabalho e serviços."],
+["Uma causa do êxodo rural no Brasil foi:",["a falta de cidades","o excesso de empregos no campo","as máquinas substituindo trabalhadores e a concentração de terras","o clima frio das cidades"],2,"Com tratores e colheitadeiras e com terras nas mãos de poucos, faltou trabalho no campo."],
+["O crescimento rápido e sem planejamento das cidades brasileiras provocou:",["o fim do trânsito","mais florestas nas cidades","diminuição da população urbana","favelas, trânsito intenso e falta de saneamento"],3,"As cidades cresceram mais rápido que a oferta de moradia, transporte e esgoto."],
+["Leia:<blockquote>Em grandes fazendas do Cerrado, com muitas máquinas, produz-se soja e algodão em larga escala, boa parte para exportação. Já a agricultura familiar, em pequenas propriedades, produz grande parte do feijão, da mandioca e das hortaliças que chegam à mesa dos brasileiros.</blockquote>Pelo texto, uma diferença entre esses dois tipos de produção é que:",["a agricultura familiar usa mais máquinas que as grandes fazendas","os dois produzem os mesmos produtos","o agronegócio produz em larga escala, muitas vezes para exportação, e a agricultura familiar produz muito do alimento do dia a dia","a agricultura familiar produz apenas soja"],2,"O texto contrapõe escala e destino da produção: grandes fazendas exportam grãos; pequenas propriedades abastecem o mercado interno com alimentos básicos."],
+["Num mapa de escala 1 : 50.000, 4 cm correspondem, na realidade, a:",["200 m","2 km","20 km","4 km"],1,"4 × 50.000 = 200.000 cm = 2.000 m = 2 km."],
+["Uma pessoa se perdeu numa trilha, sem celular. Às 7h da manhã, ela percebe que o Sol está bem à sua frente. Ela sabe que a cidade fica a oeste. Para chegar à cidade, ela deve:",["seguir em frente, na direção do Sol","voltar, andando de costas para o Sol","virar à direita","virar à esquerda"],1,"De manhã, o Sol está a leste. Se ela está de frente para o leste, o oeste fica às suas costas."],
+["Para mostrar com detalhes as ruas de um bairro, usa-se um mapa de:",["escala pequena, que mostra o mundo inteiro","escala nenhuma","escala grande, que mostra uma área pequena com muitos detalhes","globo terrestre"],2,"Escala grande = área pequena e mais detalhe. Escala pequena = área grande e menos detalhe."],
+["Em relação a Brasília, a cidade de Salvador fica a:",["oeste","sul","nordeste","noroeste"],2,"Salvador fica mais a leste e um pouco mais ao norte que Brasília: na direção nordeste."],
+["Todos os dias, milhares de pessoas saem de cidades vizinhas, como Lauro de Freitas e Simões Filho, para trabalhar ou estudar em Salvador, e voltam para casa à noite. Esse deslocamento diário é chamado de:",["êxodo rural","imigração","transumância","migração pendular"],3,"Pendular porque vai e volta todo dia, como um pêndulo. Êxodo rural é mudança do campo para a cidade, e imigração é mudança de país."],
+["O uso excessivo de agrotóxicos nas plantações pode causar:",["contaminação de rios, do solo e dos trabalhadores","aumento das florestas","água mais limpa","fim das pragas para sempre"],0,"Os venenos escorrem para rios e lençóis de água e fazem mal a quem os aplica sem proteção."]
+]},
+{a:[["t6nJNv-pNr8","Revolução Industrial","Débora Aladim","13 min"],["h5WjNMGztvE","Globalização","Descomplica","5 min"]],
+q:[
+["Veja dados fictícios, só para estudo:<table><tr><th></th><th>Renda</th><th>Expectativa de vida</th><th>Adultos com ensino médio</th></tr><tr><td>País A</td><td>alta</td><td>70 anos</td><td>60%</td></tr><tr><td>País B</td><td>média</td><td>80 anos</td><td>90%</td></tr></table>Um aluno disse que o País A tem, com certeza, IDH maior porque é mais rico. Ele pode estar errado porque:",["o IDH também considera educação e expectativa de vida, em que o País B é melhor","o IDH só considera o tamanho do território","a renda não entra no cálculo do IDH","o IDH mede só o número de habitantes"],0,"O IDH junta três dimensões: renda, educação e saúde (expectativa de vida). Ser mais rico não basta para ter IDH maior."],
+["A tabela traz valores fictícios, só para estudo, de renda média mensal por região.<table><tr><th>Região</th><th>Renda média</th></tr><tr><td>Sudeste</td><td>R$ 3.000</td></tr><tr><td>Sul</td><td>R$ 2.900</td></tr><tr><td>Centro-Oeste</td><td>R$ 3.100</td></tr><tr><td>Nordeste</td><td>R$ 1.800</td></tr><tr><td>Norte</td><td>R$ 1.900</td></tr></table>A tabela indica:",["igualdade de renda entre as regiões","que o Nordeste tem a maior renda","desigualdade regional, com o Nordeste tendo a menor renda","que o Sul tem a menor renda"],2,"A diferença entre a maior (R$ 3.100) e a menor (R$ 1.800) mostra desigualdade entre as regiões."],
+["Leia:<blockquote>Antes, um artesão fazia um sapato inteiro em um dia. Na fábrica, cada operário fazia só uma parte, repetindo sempre o mesmo movimento, e a fábrica produzia centenas de pares por dia.</blockquote>O texto descreve uma mudança trazida pela Revolução Industrial:",["a volta da produção artesanal","a diminuição da produção","a divisão do trabalho e o aumento da produção nas fábricas","o fim do trabalho assalariado"],2,"Cada operário faz uma etapa (divisão do trabalho), e a produção cresce muito. O artesão, ao contrário, fazia o produto inteiro."],
+["Nas primeiras fábricas da Revolução Industrial, era comum:",["jornada de 6 horas e férias pagas","proibição do trabalho infantil","salários altos","jornadas de até 16 horas e trabalho de crianças"],3,"As condições eram duras. As lutas dos operários conquistaram direitos aos poucos."],
+["Qual é um exemplo de globalização?",["Um agricultor que planta só para a família","Uma festa junina","Uma feira de bairro","Um celular montado na China, com peças de vários países, vendido no Brasil"],3,"Globalização é a integração mundial da produção, do comércio, do dinheiro e da informação."],
+["Leia:<blockquote>Uma notícia publicada no Japão às 9h pode ser lida no Brasil um segundo depois, e uma compra feita aqui pode ser paga na hora a uma loja da China.</blockquote>O texto destaca qual aspecto da globalização?",["a velocidade com que informações e dinheiro circulam, graças às redes de comunicação","a proibição de produtos importados","a igualdade de renda entre os países","o crescimento da produção artesanal"],0,"A globalização integra o mundo, e as redes de comunicação fazem notícias e pagamentos atravessarem o planeta em segundos. Ela não acabou com a desigualdade entre os países."],
+["O consumismo (comprar muito além do necessário) prejudica o ambiente porque:",["diminui o lixo","diminui a produção","não tem relação com a natureza","exige mais extração de recursos naturais e gera mais lixo"],3,"Cada produto usa matéria-prima e energia e depois vira resíduo."],
+["Muitos trabalhadores de aplicativos de entrega e transporte:",["não têm carteira assinada nem direitos como férias e 13º salário","têm todos os direitos da CLT","trabalham só 4 horas por semana","são funcionários públicos"],0,"É um tipo de trabalho informal ou precarizado, muito discutido hoje."],
+["Veja dados fictícios de uma cidade: em 2000, os bancos tinham 1.000 funcionários trabalhando no caixa; em 2020, tinham 300, e os clientes passaram a usar caixas eletrônicos e aplicativos. A redução dessas vagas é um exemplo de:",["êxodo rural","desemprego causado pela substituição de trabalhadores por tecnologia","desemprego sazonal, que acontece só em certas épocas do ano","aumento das vagas de trabalho no setor"],1,"As máquinas e os aplicativos passaram a fazer o serviço dos caixas: é o desemprego tecnológico (ou estrutural). Sazonal é o que varia com a época do ano, como na colheita."],
+["Antes de comprar um celular novo, Júlia pensou: “O meu ainda funciona bem. Só quero trocar porque saiu um modelo novo.” Ela decidiu apenas trocar a tela quebrada do antigo. A atitude de Júlia é um exemplo de:",["consumismo","obsolescência programada","globalização","consumo consciente"],3,"Júlia avaliou se precisava mesmo comprar e prolongou a vida do aparelho. Consumismo seria trocar só pela novidade."]
+]},
+{a:[["FTa4oI24WyE","2 de Julho: como foi a independência da Bahia","Minuto Épico","12 min"],["aDpjgenIR2g","O que é a política dos Territórios de Identidade","Território de Identidade do Extremo Sul da Bahia","4 min"]],
+q:[
+["Os Territórios de Identidade da Bahia são:",["bairros de Salvador","a divisão do estado em 27 regiões com características culturais, econômicas e ambientais parecidas, usada para planejar políticas públicas","países vizinhos","reservas indígenas"],1,"O governo da Bahia usa os territórios para planejar ações e ouvir a população de cada região."],
+["Leia:<blockquote>Salvador foi escolhida, em 1549, para ser a sede do governo-geral por ficar numa baía protegida, boa para os navios, e mais ou menos no meio do litoral da colônia.</blockquote>Pelo texto, a escolha de Salvador levou em conta:",["a localização estratégica para a defesa e para o comércio pelo mar","a existência de minas de ouro na cidade","a distância do litoral","o clima frio da região"],0,"Baía protegida (defesa e porto) e posição no meio do litoral (controle da colônia): razões de localização."],
+["No sul da Bahia, em cidades como Ilhéus e Itabuna, a economia cresceu com o cacau. No oeste baiano, em cidades como Barreiras e Luís Eduardo Magalhães, cresce hoje o cultivo de:",["soja e algodão, no Cerrado","cana-de-açúcar no litoral","café na Caatinga","borracha na Amazônia"],0,"O oeste da Bahia é área de Cerrado e se tornou grande produtor de grãos. O petróleo do Recôncavo e o turismo também pesam na economia baiana."],
+["Leia:<blockquote>Mesmo depois do Grito do Ipiranga, em setembro de 1822, tropas portuguesas continuaram em Salvador. Só em 2 de julho de 1823, depois de meses de luta de soldados, sertanejos, indígenas, negros e mulheres, elas deixaram a Bahia.</blockquote>Pelo texto, o 2 de Julho:",["marca o início da colonização da Bahia","foi uma festa trazida de Portugal","marca a consolidação da independência na Bahia, com grande participação popular","aconteceu antes do Grito do Ipiranga"],2,"A independência foi proclamada em 1822, mas na Bahia só se completou em 2 de julho de 1823, com a luta de vários grupos da população."],
+["Maria Quitéria vestiu-se de homem para se alistar no exército; Joana Angélica, freira, morreu tentando impedir a invasão do seu convento por soldados portugueses; Maria Felipa liderou mulheres na Ilha de Itaparica contra as tropas portuguesas. Essas histórias mostram que, nas lutas pela independência na Bahia:",["as mulheres não tiveram participação","a guerra aconteceu fora da Bahia","só os soldados portugueses lutaram","as mulheres participaram ativamente, mesmo enfrentando as restrições da época"],3,"Maria Quitéria teve de se disfarçar porque mulheres não podiam ser soldados, e mesmo assim lutou. As três são heroínas da Independência na Bahia."],
+["A Conjuração Baiana de 1798, também chamada Revolta dos Alfaiates ou dos Búzios, defendia:",["independência, república, igualdade e fim da escravidão","a volta do domínio português","a escravidão","a monarquia absoluta"],0,"Inspirada na Revolução Francesa, reuniu pessoas pobres, negras e mestiças. Quatro líderes foram executados."],
+["Leia:<blockquote>Em janeiro de 1835, africanos escravizados e libertos, muitos deles muçulmanos e alfabetizados em árabe, organizaram em Salvador a Revolta dos Malês. Depois da derrota, o governo aumentou a vigilância e expulsou muitos africanos libertos.</blockquote>O texto mostra que a revolta:",["foi uma forma de resistência à escravidão, respondida pelo governo com repressão","foi organizada pelos senhores de engenho","terminou com a abolição imediata da escravidão","não teve nenhuma consequência"],0,"Os malês se rebelaram contra a escravidão e a perseguição religiosa. O governo reagiu com vigilância e expulsões. A abolição só veio em 1888."],
+["Leia:<blockquote>Em Canudos, no sertão baiano, milhares de sertanejos pobres viviam em comunidade com Antônio Conselheiro, longe do controle dos grandes fazendeiros. O governo republicano viu o arraial como ameaça e enviou quatro expedições militares, que o destruíram em 1897.</blockquote>Um fator que ajuda a explicar o crescimento de Canudos é:",["a descoberta de petróleo no sertão","a busca, por sertanejos pobres, de terra e de uma vida longe da miséria e do domínio dos coronéis","o apoio do governo republicano","a chegada de imigrantes europeus"],1,"O texto diz que eram sertanejos pobres, vivendo longe do controle dos fazendeiros. O governo não apoiou: destruiu o arraial."],
+["O samba de roda do Recôncavo e a roda de capoeira são:",["tradições trazidas da Europa","patrimônios culturais reconhecidos pela UNESCO, de herança afro-brasileira","esportes olímpicos","danças inventadas na TV"],1,"Os dois nasceram da cultura afro-baiana e são reconhecidos como patrimônio da humanidade."],
+["O Rio São Francisco, que atravessa a Bahia, é importante porque:",["nasce no litoral baiano","é o rio mais curto do Brasil","fornece água para irrigação no semiárido e gera energia em usinas como Sobradinho e Paulo Afonso","só tem água na época de chuvas"],2,"O “Velho Chico” nasce em Minas Gerais, cruza o sertão e leva água e energia para o Nordeste."]
+]}
+];
+
+</script>
+<script>
+(()=>{
+'use strict';
+/* ---------- dados fixos ---------- */
+const AR={M:'Matemática',C:'Ciências',L:'Linguagens',H:'História e Geografia'};
+const QA={M:Q['Matemática'],C:Q['Ciências'],L:Q['Linguagens'],H:Q['História e Geografia']};
+const NQ=Object.values(QA).reduce((s,gs)=>s+gs.reduce((t,g)=>t+g.q.length,0),0);
+const BN={
+ M:[['Números',['Números naturais, inteiros (negativos) e racionais','Frações e números decimais: ler, comparar e operar','As quatro operações em problemas do dia a dia','Conferir se um resultado faz sentido (estimativa)']],
+  ['Geometria',['Localização: mapas, plantas, trajetos','Sólidos desenhados no papel (caixa, cilindro, pirâmide)','Triângulos e quadriláteros','Ângulos, retas paralelas e perpendiculares','Por que o triângulo é rígido']],
+  ['Grandezas e medidas',['Unidades de comprimento, massa e capacidade','Converter unidades','Perímetro e área','Volume de caixa (bloco retangular)']],
+  ['Proporção e porcentagem',['Fórmulas que ligam duas grandezas','Grandezas direta e inversamente proporcionais','Regra de três','Porcentagem: aumento, desconto, parte do total']],
+  ['Álgebra',['Expressões com letras no lugar de números','Equação do 1º grau e problemas com ela']],
+  ['Gráficos e tabelas',['Gráficos de colunas, de setores (pizza) e de linhas','Ler tabelas e tirar conclusões','Problemas com dados de gráficos']],
+  ['Sequências, chance e juros',['Descobrir o padrão de uma sequência','Probabilidade simples','Juros simples']]],
+ C:[['Ciência na história',['Explicações diferentes para um mesmo fenômeno ao longo do tempo','Como a ciência e a tecnologia mudam a cultura']],
+  ['Tecnologia, riscos e benefícios',['Fontes e transformações de energia','Produção e conservação de alimentos; aditivos','Vacinas, epidemias, transportes e comunicação','Argumentos a favor e contra uma tecnologia']],
+  ['Natureza e ambiente',['Seres vivos, ambientes e adaptações','Cadeia alimentar, fotossíntese, respiração e decomposição','Poluição do solo, da água e do ar','Recuperação ambiental']],
+  ['Saúde coletiva',['Indicadores de saúde em gráficos e tabelas','Qualidade de vida e condições sociais','Doenças infecciosas, ocupacionais e degenerativas','Segurança no trabalho']],
+  ['Corpo humano',['Sistemas digestório, respiratório, circulatório, excretor, nervoso e reprodutor','Sintomas, exames e riscos da automedicação','Alimentação, atividade física, remédios e drogas','Métodos contraceptivos e prevenção de ISTs']],
+  ['Ciência no dia a dia',['Ler rótulos, bulas, embalagens e manuais','Comparar produtos','Variáveis em um experimento','Desperdício de energia e de materiais']],
+  ['Terra e Universo',['Sistema Solar e estrutura da Terra','Dia e noite, estações, fases da Lua, marés e eclipses','Fenômenos naturais e causados pelo ser humano']],
+  ['Recursos naturais',['De onde vêm os produtos que usamos','Ciclo da água','Uso sustentável de energia e materiais']]],
+ L:[['Linguagens e comunicação',['Textos informativos, publicitários, artísticos e de entretenimento','Propaganda e meios de comunicação']],
+  ['Inglês',['Ler textos curtos com imagem (anúncio, cartaz, tirinha)','Descobrir a função do texto pelas pistas','Palavras em inglês usadas no português']],
+  ['Educação Física',['Esportes, danças, lutas e jogos na cultura','Padrões de corpo e de movimento','Corpo, identidade e valores']],
+  ['Artes',['Pintura, música, teatro, dança, cinema','Obra de arte e sua época','Arte e direitos humanos']],
+  ['Literatura',['Poema, conto e crônica','Tema, estilo e época de um texto literário','Literatura como patrimônio']],
+  ['Gêneros de texto',['Notícia, carta, receita, charge, tirinha, poema','Função do texto: informar, convencer, divertir']],
+  ['Leitura crítica',['Como o autor tenta convencer','Intertextualidade','Intenções por trás do texto','Comparar dois textos sobre o mesmo fato']],
+  ['Variação linguística',['Fala regional, social, formal e informal','Preconceito linguístico']],
+  ['Gramática a serviço do texto',['Prefixos, sufixos e radicais','Palavras ligadas ao tema do texto','Conectivos (mas, porque, portanto)']],
+  ['Redação',['Texto sobre um tema dado, com introdução, argumentos e conclusão']]],
+ H:[['Ler o mundo',['Fatos em textos, imagens, mapas e gráficos','Mudanças e permanências','Explicações diferentes para o mesmo fato']],
+  ['Formação do Brasil',['Povos indígenas, colonização e escravidão','Imigração e migrações internas','Ciclos econômicos','Desafios sociais e ambientais do país']],
+  ['Patrimônio e natureza',['Patrimônio cultural e festas populares','Biomas do Brasil','Relevo, clima e vegetação']],
+  ['Cidadania e democracia',['Direitos e deveres; Constituição de 1988','Conquistas: abolição, voto, direitos trabalhistas, direitos das mulheres','Ditadura militar e redemocratização','Inclusão social']],
+  ['Campo e cidade',['Urbanização e êxodo rural','Agricultura, agronegócio e problemas urbanos','Mapas: escala, legenda, pontos cardeais']],
+  ['Economia e trabalho',['IDH e renda em gráficos','Globalização','Revolução Industrial e trabalho','Consumo e meio ambiente']],
+  ['Bahia',['Territórios de Identidade','Salvador, primeira capital; Recôncavo','Independência da Bahia: 2 de Julho','Conjuração Baiana, Malês, Canudos','Cultura afro-baiana','Biomas, Rio São Francisco e seca','Economia baiana']]]};
+const AVA='https://cursos.educacao.ba.gov.br/course/view.php?id=436';
+/* Gabarito dos simulados oficiais do AVA (EF), resolvido questão por questão em 03/12/2026 */
+const GAB={L:'DDCBBABADBCBBDCBDDBCACABDDABAD',M:'DBBDACBADCADBBCCCADBBBCCDBAADB',C:'AACCBCDBBCDBCACDBBDABDDBCDAABD',H:'DDBCACBACADCBCBBADDACDADCDBDDC'};
+const SIM={L:'https://docs.google.com/forms/d/e/1FAIpQLSd6sSYElebcPnpakLdcGMewbDyLF9jsNntUYFceb6JoAV3Z7g/viewform',M:'https://docs.google.com/forms/d/e/1FAIpQLSc2Ylnto0sIeLti_do3WoFy5nUICFDt1lkGBtsk2HYuqCaSuw/viewform',C:'https://docs.google.com/forms/d/e/1FAIpQLSdXcvdLSmfoIOXkC_fy9dkrTtV7XPtJVDiK5LeHa1HbeWIlBw/viewform',H:'https://docs.google.com/forms/d/e/1FAIpQLSeMAsnu5g92UkH13coFjNL3AacRI2ZxVm6eiOJkeE_vwamEXQ/viewform'};
+const D='https://download.inep.gov.br/',PG='encceja/provas_e_gabaritos/';
+const SK={C:'ciencias_naturais',M:'matematica',L:'lingua_portuguesa',H:'historia_geografia'};
+function provaLinks(y,a){
+ if(y==='2022'||y==='2020')return[D+PG+`${y}_PV_EF_${SK[a]}.pdf`,D+PG+`${y}_GB_EF_${SK[a]}.pdf`];
+ if(y==='2022 PPL')return[D+PG+`2022_PV_reaplicacao_PPL_EF_${SK[a]}.pdf`,D+PG+`2022_GB_reaplicacao_PPL_EF_${SK[a]}.pdf`];
+ if(y==='2018'){const p={C:['ciencias_naturais','CN'],M:['matematica','MT'],L:['lingua_portuguesa','LC'],H:['historia_e_geografia','HG']}[a];return[D+`educacao_basica/encceja/provas/brasil/2018/fundamental/ensino_fundamental_${p[0]}_aplicacao_regular.pdf`,D+`educacao_basica/encceja/gabaritos/brasil/2018/fundamental/Gabarito_Brasil_Fundamental_${p[1]}_Nacional.pdf`]}
+ if(y==='2018 PPL'){const p={C:['PPL_fundamental_ciencias_naturais_ampliada.pdf','CN'],M:['ensino_fundamental_matematica_aplicacao_ppl_reaplicacao.pdf','MT'],L:['ensino_fundamental_lingua_portuguesa_aplicacao_ppl_reaplicacao.pdf','LP'],H:['ensino_fundamental_historia_e_geografia_aplicacao_ppl_reaplicacao.pdf','HG']}[a];return[D+'educacao_basica/encceja/ppl/2018/provas/'+p[0],D+`educacao_basica/encceja/ppl/2018/gabaritos/Gabarito_Brasil_Fundamental_${p[1]}_Nacional_2_aplicacao.pdf`]}
+ if(y==='2017'){const p={C:['Ciencias_Naturais','I_Rosa'],M:['Matematica','IV_Amarelo'],L:['Lingua_Portuguesa','III_Cinza'],H:['Historia_e_Geografia','II_Azul']}[a];return[D+`educacao_basica/encceja/provas/brasil/2017/fundamental/FUND_${p[0]}.pdf`,D+`educacao_basica/encceja/gabaritos/brasil/2017/fundamental/Gabarito_Fundamental_${p[1]}.pdf`]}
+}
+const TEMA={'2026':PG+'tema_redacao_Encceja_EF_2026.pdf','2025':PG+'tema_redacao_Encceja_EF_2025.pdf','2024':PG+'tema_redacao_Encceja_EF_2024.pdf','2022':PG+'tema_redacao_EF_Brasil_2022.pdf','2020':PG+'tema_redacao_EF_Brasil_2020.pdf','2018':PG+'tema_redacao_EF_BRASIL_2018.pdf'};
+
+/* ---------- o plano, dia a dia ---------- */
+const B=(a,g)=>({k:'bloco',a,g}),R5={k:'erros',n:5,quick:1},E=f=>({k:'erros',n:20,f}),PR=(y,a)=>({k:'prova',y,a}),CPA=a=>({k:'cpa',a}),RED=y=>({k:'redacao',y}),FR=a=>({k:'fracos',a}),FE={k:'fechar'};
+const LV=(t,x,link,extra)=>({k:'livre',t,x,link,extra});
+const wd=(...t)=>[R5,...t,FE];
+const PLAN=[
+['2026-12-04',[CPA('L'),CPA('M'),LV('Inscrição no CPA Digital','Veja no site as datas de prova e faça a inscrição (ou vá a uma Unidade Certificadora). Depois anote aqui o dia da sua prova.','https://cpadigital.educacao.ba.gov.br/','data')]],
+['2026-12-05',[CPA('C'),CPA('H')]],
+['2026-12-06',null,'Descanso'],
+['2026-12-07',wd(B('M',0),B('L',6))],
+['2026-12-08',wd(B('M',3),B('L',5))],
+['2026-12-09',wd(B('M',2),B('L',0))],
+['2026-12-10',wd(B('M',5),B('L',8))],
+['2026-12-11',[E('ML'),B('L',9),RED('2026'),FE]],
+['2026-12-12',[PR('2022','M'),PR('2022','L')]],
+['2026-12-13',null,'Descanso'],
+['2026-12-14',wd(B('C',4),B('M',1))],
+['2026-12-15',wd(B('C',3),B('M',4))],
+['2026-12-16',wd(B('C',2),B('M',6))],
+['2026-12-17',wd(B('C',1),B('C',0))],
+['2026-12-18',[E('MC'),RED('2025'),FE]],
+['2026-12-19',[PR('2022','C'),PR('2022','H')]],
+['2026-12-20',null,'Descanso'],
+['2026-12-21',wd(B('H',1),B('H',0))],
+['2026-12-22',wd(B('H',2),B('H',3))],
+['2026-12-23',wd(B('H',4),E('H'))],
+['2026-12-24',null,'Folga: véspera de Natal'],
+['2026-12-25',null,'Folga: Natal'],
+['2026-12-26',[PR('2022 PPL','M'),PR('2022 PPL','L')]],
+['2026-12-27',null,'Descanso'],
+['2026-12-28',[E('ML'),RED('2024'),FE]],
+['2026-12-29',[E('CH'),FR('M'),FE]],
+['2026-12-30',[FR('L'),LV('Leitura livre','Leia algo de que você goste por 30 minutos: notícia, crônica, conto, quadrinho. Ler todo dia é o melhor treino para as 4 provas.')]],
+['2026-12-31',null,'Folga: véspera de Ano-Novo'],
+['2027-01-01',null,'Folga: Ano-Novo'],
+['2027-01-02',[PR('2022 PPL','C'),PR('2022 PPL','H')]],
+['2027-01-03',null,'Descanso'],
+['2027-01-04',wd(B('H',5),B('C',5))],
+['2027-01-05',wd(B('H',6),B('C',6))],
+['2027-01-06',wd(B('C',7),B('L',7))],
+['2027-01-07',wd(B('L',4),B('L',1))],
+['2027-01-08',[E('CHL'),RED('2022'),FE]],
+['2027-01-09',[PR('2020','M'),PR('2020','L')]],
+['2027-01-10',null,'Descanso'],
+['2027-01-11',wd(B('L',2),B('L',3))],
+['2027-01-12',wd(PR('2018 PPL','M'))],
+['2027-01-13',wd(PR('2018 PPL','L'),RED('2020'))],
+['2027-01-14',wd(PR('2018 PPL','C'))],
+['2027-01-15',wd(PR('2018 PPL','H'))],
+['2027-01-16',[PR('2020','C'),PR('2020','H')]],
+['2027-01-17',null,'Descanso'],
+['2027-01-18',wd(PR('2017','M'),FR('M'))],
+['2027-01-19',wd(PR('2017','L'),RED('2018'))],
+['2027-01-20',wd(PR('2017','C'),FR('C'))],
+['2027-01-21',wd(PR('2017','H'),FR('H'))],
+['2027-01-22',[E(''),FR('L'),FE]],
+['2027-01-23',[LV('Simulado completo, como no dia','Hoje é ensaio geral: Ciências e Matemática de manhã, Linguagens e História e Geografia à tarde. Celular longe, relógio marcando, sem consultar nada.'),PR('2018','C'),PR('2018','M'),PR('2018','L'),PR('2018','H')]],
+['2027-01-24',null,'Descanso'],
+['2027-01-25',wd(CPA('L'),CPA('M'))],
+['2027-01-26',wd(CPA('C'),CPA('H'))],
+['2027-01-27',[E(''),FE]],
+['2027-01-28',[R5,LV('Rever as aulas dos blocos mais fracos','Abra a aba Progresso, veja os blocos com menos acertos e reveja só essas aulas. Nada de conteúdo novo agora.'),FE]],
+['2027-01-29',[LV('Preparar o dia da prova','Separe RG original (ou documento com foto) e CPF, caneta preta de tubo transparente e o comprovante de inscrição. Veja o endereço e o horário. Durma cedo.')]],
+['2027-01-30',null,'Descanso antes da prova'],
+['2027-01-31',null,'Boa prova!']];
+const WEEKS=[
+ ['2026-12-04','2026-12-13','Diagnóstico, Matemática e Português'],
+ ['2026-12-14','2026-12-20','Ciências e mais Matemática'],
+ ['2026-12-21','2026-12-27','História e Geografia (semana do Natal)'],
+ ['2026-12-28','2027-01-03','Semana leve: revisão'],
+ ['2027-01-04','2027-01-10','Humanas, Ciências e Linguagens'],
+ ['2027-01-11','2027-01-17','Últimos blocos e provas por área'],
+ ['2027-01-18','2027-01-24','Segunda rodada e simulado completo'],
+ ['2027-01-25','2027-01-31','Reta final']];
+// tarefas com id
+const DAYS=PLAN.map(([d,t,rest])=>({d,rest:rest||null,t:(t||[]).map((x,i)=>Object.assign({id:d+'#'+i,d},x))}));
+const ALLT=DAYS.flatMap(x=>x.t);
+const TASK=Object.fromEntries(ALLT.map(t=>[t.id,t]));
+
+/* ---------- estado salvo ---------- */
+const KEY='intensivao-cpa-app-v1';
+let S;
+function blank(){return{v:1,done:{},ans:{},r2:{},err:{},aula:{},score:{},sim:{},notes:{},chk:{},fixed:0,exam:''}}
+function load(){try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}}
+let saveOk=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}}
+load();
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const qp=new URLSearchParams(location.search).get('hoje');
+const TODAY=qp&&/^\d{4}-\d\d-\d\d$/.test(qp)?qp:iso(new Date());
+const fmtLong=s=>new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(pd(s));
+const fmtWd=s=>new Intl.DateTimeFormat('pt-BR',{weekday:'short'}).format(pd(s)).replace('.','');
+const fmtDM=s=>{const d=pd(s);return d.getDate()+'/'+(d.getMonth()+1)};
+const qid=(a,g,i)=>a+'|'+g+'|'+i;
+const getQ=id=>{const[a,g,i]=id.split('|');return QA[a][+g].q[+i]};
+const wrapT=h=>h.replace(/<table>/g,'<div class="tw"><table>').replace(/<\/table>/g,'</table></div>');
+const L='ABCD';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+const weekOf=d=>WEEKS.findIndex(([a,b])=>d>=a&&d<=b);
+const isDone=t=>!!S.done[t.id];
+const dayDone=day=>day.t.length>0&&day.t.every(isDone);
+const studyDays=DAYS.filter(x=>x.t.length);
+
+/* ---------- títulos das tarefas ---------- */
+function blockScore(a,g){const qs=QA[a][g].q;let d=0,ok=0;qs.forEach((q,i)=>{const r=S.ans[qid(a,g,i)];if(r){d++;if(r.ok)ok++}});return{d,ok,n:qs.length}}
+function errList(f){return Object.keys(S.err).filter(k=>!f||f.includes(k[0])).sort((x,y)=>S.err[x].t-S.err[y].t)}
+function info(t){
+ switch(t.k){
+  case 'bloco':{const[n]=BN[t.a][t.g],sc=blockScore(t.a,t.g),hasQ=sc.n>0;return{a:t.a,title:n,sub:hasQ?(sc.d===sc.n?`${sc.ok} de ${sc.n} certas`:sc.d?`${sc.d} de ${sc.n} feitas`:'10 questões e a aula'):'Aula de redação'}}
+  case 'erros':{const n=errList(t.f).length;return{a:'X',title:t.quick?'Revisão relâmpago':'Caderno de erros'+(t.f?': '+t.f.split('').map(x=>AR[x]).join(', '):' (tudo)'),sub:t.quick?`até 5 questões que você errou · ${n} na fila`:`refazer o que errou · ${n} na fila`}}
+  case 'prova':{const s=S.score[t.id];return{a:t.a,title:`Prova Encceja ${t.y}: ${AR[t.a]}`,sub:s?`${s.ok} de 30 acertos`:'30 questões, cerca de 1h30, e corrigir pelo gabarito'}}
+  case 'cpa':{const s=S.score[t.id],dg=isDiag(t);return{a:t.a,title:`Simulado do CPA: ${AR[t.a]}${dg?' (ponto de partida)':''}`,sub:s?(dg?'ponto de partida registrado':`${s.ok} de ${s.tot} acertos`):dg?'só para conhecer o seu nível, sem nota mínima':'o mesmo do início, para comparar'}}
+  case 'redacao':return{a:'L',title:'Redação',sub:`tema do Encceja ${t.y}`};
+  case 'fracos':return{a:t.a,title:`Segunda rodada: ${AR[t.a]}`,sub:'refazer os blocos em que acertou menos'};
+  case 'fechar':return{a:'X',title:'Fechar o dia',sub:'escrever 3 coisas que aprendeu, sem olhar'};
+  case 'livre':return{a:'X',title:t.t,sub:t.extra==='data'&&S.exam?'prova em '+fmtDM(S.exam):''};
+ }
+}
+function taskBtn(t,next){const f=info(t),d=isDone(t);return`<button class="task${d?' done':''}${next?' next':''}" data-open="${t.id}"><span class="ck" aria-hidden="true">${d?'✓':''}</span><span class="grow"><span class="tt">${esc(f.title)}</span><span class="ts">${f.a!=='X'?`<span class="chip c${f.a}">${AR[f.a]}</span> `:''}${esc(f.sub)}</span></span><span class="go" aria-hidden="true">›</span><span class="sr">${d?', feita':', a fazer'}</span></button>`}
+
+/* ---------- onde ela está ---------- */
+function position(){
+ const cur=studyDays.find(x=>!dayDone(x))||null;
+ const planned=[...studyDays].reverse().find(x=>x.d<=TODAY)||null; // dia de estudo que o plano marca para hoje
+ let late=0,ahead=0;
+ if(cur&&planned){if(cur.d<planned.d)late=studyDays.filter(x=>x.d>=cur.d&&x.d<planned.d&&!dayDone(x)).length;else if(cur.d>planned.d)ahead=studyDays.filter(x=>x.d>planned.d&&x.d<cur.d).length}
+ return{cur,planned,late,ahead}
+}
+
+/* ---------- telas ---------- */
+let tab='hoje';
+function render(){
+ document.querySelectorAll('nav.tabbar button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
+ const ne=Object.keys(S.err).length;$('#errbadge').innerHTML=ne?`<span class="badge">${ne}</span>`:'';
+ $('#app').innerHTML=({hoje:vHoje,plano:vPlano,erros:vErros,prog:vProg})[tab]();
+ if(tab==='plano'){const el=document.querySelector('.day.today, .day.cur');if(el&&!render.scrolled){el.scrollIntoView({block:'center'});render.scrolled=1}}
+}
+function vHoje(){
+ const{cur,late,ahead}=position(),done=ALLT.filter(isDone).length,tot=ALLT.length;
+ let h=`<p class="hand" style="margin:0;font-size:20px">${TODAY<DAYS[0].d?'começa sexta, 4 de dezembro':fmtLong(TODAY)}</p>`;
+ if(!cur){return h+`<div class="card hero"><h1>Você terminou o plano inteiro!</h1><p>Todas as etapas feitas. Agora é descansar, dormir bem e fazer a prova com calma. Você treinou para isso.</p></div>`+examCard()}
+ const wk=weekOf(cur.d);
+ h+=`<h1>Semana ${wk+1} de 8</h1><p class="small" style="margin-top:-4px">${esc(WEEKS[wk][2])}</p>`;
+ h+=`<div class="bar" role="progressbar" aria-label="Etapas do plano" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${tot}"><i style="width:${Math.round(done/tot*100)}%"></i></div><p class="small" style="margin:0">${done} de ${tot} etapas do plano feitas</p>`;
+ let msg;
+ if(TODAY<DAYS[0].d)msg=`O plano começa na sexta, 4/12. Se quiser, já pode adiantar.`;
+ else if(late)msg=`<b class="no" style="color:var(--margin)">${late} ${late>1?'dias':'dia'} de estudo atrás do plano.</b> Sem pânico: continue de onde parou. Se precisar, use um domingo para alcançar.`;
+ else if(ahead)msg=`<b style="color:var(--ok)">Você está ${ahead} ${ahead>1?'dias':'dia'} à frente do plano.</b> Pode seguir, mas não pule o descanso.`;
+ else msg=`<b style="color:var(--ok)">Em dia com o plano.</b>`;
+ h+=`<div class="card hero"><p style="margin:0 0 4px">${msg}</p><h2 style="margin:10px 0 2px">${cur.d===TODAY?'Hoje':'Agora'}: ${fmtWd(cur.d)}, ${fmtDM(cur.d)}</h2>`;
+ const nx=cur.t.find(t=>!isDone(t));
+ h+=cur.t.map(t=>taskBtn(t,t===nx)).join('');
+ h+=`<p class="small" style="margin:8px 0 0">Faça na ordem. Cada etapa fica marcada quando você termina.</p></div>`;
+ const restToday=DAYS.find(x=>x.d===TODAY&&x.rest);
+ if(restToday)h+=`<div class="card"><b>Hoje no plano: ${esc(restToday.rest)}.</b><p class="small" style="margin:4px 0 0">Descansar faz parte. Se estiver atrasada, dá para usar parte do dia para alcançar.</p></div>`;
+ h+=examCard();
+ h+=`<div class="card"><h3>Como estudar com o app</h3><p style="margin:0">Em cada bloco, <b>faça as 10 questões antes da aula</b>. Errar primeiro faz a aula render mais. O que você erra vai para o <b>Caderno de erros</b> e volta na revisão relâmpago, até você acertar.</p></div>`;
+ if(!saveOk)h+=`<div class="card" style="border-color:var(--margin)"><b>Atenção:</b> este navegador não está deixando salvar o progresso. Abra o app no Chrome (ou Safari) normal, fora do modo anônimo.</div>`;
+ return h;
+}
+function examCard(){
+ if(!S.exam)return'';const n=Math.round((pd(S.exam)-pd(TODAY))/864e5);
+ return n>=0?`<div class="card"><span class="hand" style="font-size:20px">${n===0?'É hoje! Boa prova!':`faltam ${n} ${n>1?'dias':'dia'} para a prova`}</span><p class="small" style="margin:2px 0 0">Prova marcada para ${fmtLong(S.exam)}.</p></div>`:'';
+}
+function vPlano(){
+ const{cur}=position();let h=`<h1>O plano</h1><p class="small" style="margin-top:-4px">Toque num dia para ver e fazer as etapas. Pode adiantar ou voltar quando quiser.</p>`;
+ WEEKS.forEach(([a,b,foco],wi)=>{
+  h+=`<div class="wk"><h2><span class="hand" style="font-size:24px;color:var(--pen)">semana ${wi+1}</span><span class="small" style="font-weight:400">${fmtDM(a)} a ${fmtDM(b)}</span></h2><p class="small" style="margin:-4px 0 4px">${esc(foco)}</p>`;
+  DAYS.filter(x=>x.d>=a&&x.d<=b).forEach(x=>{
+   const cls=(x.d===TODAY?' today':'')+(cur&&x===cur?' cur':'');
+   const wdn=fmtWd(x.d),dm=fmtDM(x.d);
+   if(!x.t.length){h+=`<div class="day rest${cls}"><span class="dd">${wdn}<b>${dm}</b></span><span class="small">${esc(x.rest)}</span></div>`;return}
+   const all=dayDone(x),names=[...new Set(x.t.map(t=>info(t).title))].filter(n=>!/^(Revisão relâmpago|Fechar o dia)$/.test(n));
+   h+=`<button class="day${cls}" data-day="${x.d}"><span class="dd">${wdn}<b>${dm}</b></span><span class="grow"><span style="display:block;font-size:15px${all?';color:var(--soft)':''}">${esc(names.slice(0,3).join(' · '))}${names.length>3?' …':''}</span><span class="pips" aria-label="${x.t.filter(isDone).length} de ${x.t.length} etapas feitas">${x.t.map(t=>`<span class="pip c${info(t).a}${isDone(t)?' f':''}"></span>`).join('')}</span></span>${all?'<span class="chip" style="color:var(--ok)">feito</span>':x===cur?'<span class="chip cM">agora</span>':''}</button>`;
+  });
+  h+=`</div>`;
+ });
+ return h;
+}
+function vErros(){
+ const k=Object.keys(S.err);let h=`<h1>Caderno de erros</h1><p class="small" style="margin-top:-4px">Toda questão que você erra vem para cá. Ela sai do caderno quando você acerta de novo, sem olhar a resposta.</p>`;
+ h+=`<div class="kpis"><div class="kpi"><b>${k.length}</b><span>para refazer</span></div><div class="kpi"><b>${S.fixed}</b><span>já corrigidas</span></div><div class="kpi"><b>${Object.keys(S.ans).length}</b><span>questões feitas</span></div></div>`;
+ if(!k.length)return h+`<div class="card"><p style="margin:0">${Object.keys(S.ans).length?'Nenhum erro pendente. Muito bem!':'Ainda vazio. Comece pelos blocos do plano.'}</p></div>`;
+ h+=`<button class="btn" style="margin-top:14px" data-rev="">Refazer agora (${Math.min(k.length,20)} questões)</button>`;
+ h+=`<h3 style="margin-top:22px">Por área</h3>`;
+ Object.keys(AR).forEach(a=>{const n=k.filter(x=>x[0]===a).length;if(n)h+=`<button class="task" data-rev="${a}"><span class="ck cX" style="border-color:currentColor" aria-hidden="true"></span><span class="grow"><span class="tt">${AR[a]}</span><span class="ts">${n} ${n>1?'questões':'questão'}</span></span><span class="go" aria-hidden="true">›</span></button>`});
+ return h;
+}
+function vGrowth(){
+ let h=`<div class="card"><h3>Seu crescimento</h3><p class="small" style="margin:0">Cada barra é um simulado ou prova antiga, na ordem em que você fez. A primeira, mais clara, é o ponto de partida. A linha tracejada é a metade (50%), o que o CPA pede para passar.</p>`,any=0;
+ Object.keys(AR).forEach(a=>{const ts=ALLT.filter(t=>(t.k==='prova'||t.k==='cpa')&&t.a===a&&S.score[t.id]);if(!ts.length)return;any=1;
+  const pc=t=>Math.round(S.score[t.id].ok/S.score[t.id].tot*100),d=diagOf(a),ds=d&&S.score[d.id]?d:null,first=ds||ts[0],last=ts[ts.length-1],dif=pc(last)-pc(first);
+  let line=ds?`Início: ${pc(ds)}%`:`Primeira: ${pc(first)}%`;if(last!==first)line+=` · Última: ${pc(last)}% <b style="color:${dif>0?'var(--ok)':'inherit'}">(${dif>0?'+':''}${dif} pontos)</b>`;
+  const ns=ds?simCount(ds):null,fin=ALLT.find(x=>x.k==='cpa'&&!isDiag(x)&&x.a===a&&S.score[x.id]),nf=fin?simCount(fin):null;
+  h+=`<div class="grow"><span class="chip c${a}">${AR[a]}</span><div class="spark" role="img" aria-label="${AR[a]}: ${ts.map(pc).join(', ')} por cento">${ts.map(t=>`<i class="${t===ds?'st':''}" style="height:${Math.max(3,pc(t))}%"></i>`).join('')}</div><div class="small">${line}${ns?`<br>“Não sei” no início: ${ns.ns+ns.bl}${nf?` · no fim: ${nf.ns+nf.bl}`:''}`:''}</div></div>`});
+ if(!any)h+=`<p style="margin:10px 0 0">Faça o simulado do início (dias 4 e 5/12) para ver aqui o seu ponto de partida. Depois, cada prova de sábado entra no gráfico.</p>`;
+ return h+`</div>`;
+}
+function vProg(){
+ const ans=Object.entries(S.ans);let h=`<h1>Progresso</h1>`;
+ const okN=ans.filter(([,r])=>r.ok).length;
+ h+=`<div class="kpis"><div class="kpi"><b>${ans.length}</b><span>de ${NQ} questões</span></div><div class="kpi"><b>${ans.length?Math.round(okN/ans.length*100)+'%':'–'}</b><span>acertos de primeira</span></div><div class="kpi"><b>${ALLT.filter(isDone).length}</b><span>etapas feitas</span></div></div>`;
+ h+=vGrowth();
+ h+=`<div class="card"><h3>Acertos de primeira, por área</h3><p class="small" style="margin:0 0 6px">Para passar no CPA é preciso <b>5 de 10</b> em cada área (50%). A linha boa é acima de 60%.</p>`;
+ Object.keys(AR).forEach(a=>{const r=ans.filter(([k])=>k[0]===a),o=r.filter(([,x])=>x.ok).length,p=r.length?Math.round(o/r.length*100):0;
+  h+=`<div class="stat"><span class="chip c${a}">${AR[a]}</span><div class="bar"><i style="width:${p}%;background:${p>=60?'var(--ok)':p>=50?'var(--hl)':'var(--margin)'}"></i></div><b style="font-size:14px">${r.length?p+'%':'–'}</b></div>`});
+ h+=`</div><div class="card"><h3>Blocos</h3><table class="sc"><thead><tr><th>Bloco</th><th>Acertos</th></tr></thead><tbody>`;
+ Object.keys(AR).forEach(a=>BN[a].forEach(([n],g)=>{if(!QA[a][g].q.length)return;const s=blockScore(a,g);h+=`<tr><td><span class="chip c${a}" style="font-size:11px">${a==='H'?'HG':AR[a].slice(0,3)}</span> ${esc(n)}</td><td>${s.d?`<b style="color:${s.ok>=7?'var(--ok)':s.ok>=5?'inherit':'var(--margin)'}">${s.ok}/${s.d}</b>`:'<span class="small">–</span>'}</td></tr>`}));
+ h+=`</tbody></table></div>`;
+ const sc=ALLT.filter(t=>(t.k==='prova'||t.k==='cpa')&&S.score[t.id]);
+ h+=`<div class="card"><h3>Provas e simulados</h3>`+(sc.length?`<table class="sc"><thead><tr><th>Dia</th><th>Prova</th><th>Nota</th></tr></thead><tbody>${sc.map(t=>{const s=S.score[t.id],p=Math.round(s.ok/s.tot*100);return`<tr><td>${fmtDM(t.d)}</td><td>${esc(info(t).title.replace('Prova Encceja ','Encceja ').replace('Simulado do CPA','CPA').replace(' (ponto de partida)',' (início)'))}</td><td><b style="color:${p>=50?'var(--ok)':'var(--margin)'}">${s.ok}/${s.tot}</b></td></tr>`}).join('')}</tbody></table>`:`<p class="small" style="margin:0">As notas das provas antigas e dos simulados do CPA aparecem aqui.</p>`)+`</div>`;
+ h+=`<div class="card"><h3>Guardar o progresso</h3><p class="small" style="margin:0 0 10px">O progresso fica salvo neste celular, neste navegador. Para não perder (trocar de celular, limpar o navegador), copie o código de backup e mande para você mesma no WhatsApp.</p><button class="btn ghost" data-act="backup">Fazer backup do progresso</button><button class="btn soft" data-act="restore">Restaurar de um backup</button><a class="btn soft" style="margin-top:10px" href="https://wa.me/?text=${encodeURIComponent(summary())}" target="_blank" rel="noopener">Mandar um resumo pelo WhatsApp</a></div>`;
+ h+=`<p style="text-align:center"><button class="linkbtn" data-act="reset" style="color:var(--margin)">Apagar todo o progresso</button></p>`;
+ return h;
+}
+
+/* ---------- tela de uma tarefa ---------- */
+const view=$('#view');let V=null,hist=true;
+// pilha de telas: o botão voltar do celular volta uma tela por vez
+function openView(state,push=true){
+ if(V)state.prev=push?V:V.prev;V=state;
+ if(push){try{history.pushState({v:1},'')}catch(e){hist=false}}
+ view.classList.add('on');document.body.style.overflow='hidden';drawView();view.scrollTop=0;setTimeout(()=>view.querySelector('.back')?.focus(),30)}
+function popView(){if(!V)return;if(V.prev){V=V.prev;drawView();view.scrollTop=0;return}view.classList.remove('on');document.body.style.overflow='';V=null;render()}
+function goBack(){if(hist&&history.state&&history.state.v)history.back();else popView()}
+function closeView(){goBack()}
+addEventListener('popstate',popView);
+function head(title){return`<div class="vhead"><div class="in"><button class="back" data-act="close" aria-label="Voltar">‹</button><b id="vtitle">${esc(title)}</b></div></div><div class="page">`}
+function drawView(){
+ if(!V)return;let h='';
+ if(V.r2)h=vR2();
+ else if(V.bk==='backup'){const code='CPA1:'+b64e(JSON.stringify(S));h=head('Backup')+`<h1>Backup do progresso</h1><p>Copie o código abaixo inteiro e mande para você mesma no WhatsApp (ou salve numa nota). Para recuperar, use “Restaurar de um backup”.</p><textarea id="bkcode" readonly style="min-height:160px;font-size:13px">${code}</textarea><button class="btn" style="margin-top:12px" data-act="copy">Copiar o código</button></div>`}
+ else if(V.bk==='restore')h=head('Restaurar')+`<h1>Restaurar o progresso</h1><p>Cole aqui o código de backup (ele começa com CPA1:). O progresso deste celular será trocado pelo do código.</p><textarea id="rscode" placeholder="CPA1:..." style="min-height:160px;font-size:13px"></textarea><button class="btn" style="margin-top:12px" data-act="dorestore">Restaurar</button></div>`;
+ else if(V.day){const day=DAYS.find(x=>x.d===V.day);h=head(`${fmtWd(day.d)}, ${fmtDM(day.d)}`)+`<h1>${fmtLong(day.d)}</h1><p class="small">Semana ${weekOf(day.d)+1}: ${esc(WEEKS[weekOf(day.d)][2])}</p>`+day.t.map(t=>taskBtn(t,false)).join('')+`</div>`}
+ else{const t=TASK[V.id];h=({bloco:vBloco,erros:vRev,prova:vProva,cpa:vProva,redacao:vRed,fracos:vFracos,fechar:vFechar,livre:vLivre})[t?t.k:'erros'](t)}
+ view.innerHTML=h;
+}
+function doneFoot(t,label='Concluir etapa',enabled=true){
+ if(!t)return'';
+ return isDone(t)?`<p class="small" style="margin-top:18px;text-align:center;color:var(--ok)"><b>✓ Etapa concluída</b></p><button class="btn" data-act="nexttask">Ir para a próxima etapa</button><p style="text-align:center"><button class="linkbtn" data-act="undo">Marcar como não feita</button></p>`
+ :`<button class="btn" style="margin-top:18px" data-act="finish" ${enabled?'':'disabled'}>${label}</button>`;
+}
+function aulaBox(a,g){const A=QA[a][g].a;return`<div class="aula"><b>Aula em vídeo</b>${A.map((x,i)=>`<p style="margin:6px 0 0">${i?'Reforço: ':''}${esc(x[1])} <span class="small">· ${esc(x[2])} · ${esc(x[3])}</span></p><a class="btn ${i?'soft':'ghost'}" href="https://www.youtube.com/watch?v=${x[0]}" target="_blank" rel="noopener">Abrir no YouTube</a>`).join('')}</div>`}
+function topics(a,g){return`<details class="tp"><summary>O que cai neste bloco</summary><ul>${BN[a][g][1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`}
+
+// questões: modo 'b' (bloco, 1ª vez), 'r2' (segunda rodada), 'rev' (caderno de erros)
+function pickOf(id){if(V.mode==='b'){const r=S.ans[id];return r?r.a:null}if(V.mode==='r2'){return id in S.r2?S.r2[id]:null}return id in V.picks?V.picks[id]:null}
+function qBlock(){
+ const ids=V.ids,i=V.i,id=ids[i],q=getQ(id),p=pickOf(id),has=p!==null;
+ let h=`<div class="dots" role="group" aria-label="Questões">${ids.map((x,j)=>{const pp=pickOf(x),c=pp===null?'':pp===getQ(x)[2]?' ok':' no';return`<button data-jump="${j}" class="${c}${j===i?' cur':''}" aria-label="Questão ${j+1}${pp===null?'':pp===getQ(x)[2]?', certa':', errada'}">${j+1}</button>`}).join('')}</div>`;
+ if(V.mode==='rev'){const[a,g]=id.split('|');h+=`<p class="small" style="margin:0 0 6px"><span class="chip c${a}">${AR[a]}</span> ${esc(BN[a][+g][0])}</p>`}
+ h+=`<div class="qt" id="qtext"><b>${i+1}.</b> ${wrapT(q[0])}</div><div role="radiogroup" aria-labelledby="qtext">`;
+ h+=q[1].map((x,m)=>`<button class="op${has&&m===q[2]?' right':''}${has&&m===p&&p!==q[2]?' wrong':''}" data-pick="${m}" role="radio" aria-checked="${p===m}" ${has?'disabled':''}><b>${L[m]}</b><span>${x}</span></button>`).join('')+`</div>`;
+ if(has)h+=`<div class="fb" id="fb" tabindex="-1">${p===q[2]?'<b class="ok">Certa!</b>':`<b class="no">A certa é a ${L[q[2]]}.</b>`} ${q[3]}</div>`;
+ const last=i===ids.length-1;
+ h+=`<div class="nav2">${i?`<button class="btn soft" data-jump="${i-1}" style="flex:1">‹ Anterior</button>`:''}<button class="btn${has?'':' ghost'}" data-act="${last?'qend':'qnext'}" style="flex:2">${last?(has?'Ver resultado':'Pular para o resultado'):(has?'Próxima ›':'Pular ›')}</button></div>`;
+ return h;
+}
+function vBloco(t){
+ const[a,g]=[t.a,t.g],qs=QA[a][g].q,f=info(t);
+ if(!qs.length){ // redação: só aula
+  return head('Redação')+`<span class="chip cL">Linguagens</span><h1 style="margin-top:8px">Aula de redação</h1><p>A redação faz parte da prova de Linguagens. Veja a aula e anote o “esqueleto” do texto: apresentar o tema, dar dois argumentos e concluir com uma proposta.</p>${aulaBox(a,g)}<label class="chkline"><input type="checkbox" data-aula="${a}|${g}" ${S.aula[a+'|'+g]?'checked':''}> Assisti à aula</label>${doneFoot(t)}</div>`;
+ }
+ const ids=qs.map((_,i)=>qid(a,g,i)),sc=blockScore(a,g);
+ if(!V.ids){V.ids=ids;V.mode='b';V.i=Math.max(0,ids.findIndex(x=>!S.ans[x]));if(sc.d===sc.n&&!V.show)V.res=1}
+ let h=head(f.title)+`<span class="chip c${a}">${AR[a]}</span><h1 style="margin-top:8px">${esc(f.title)}</h1>`;
+ if(V.res){
+  const wrong=ids.map((x,j)=>[x,j]).filter(([x])=>S.ans[x]&&!S.ans[x].ok);
+  h+=`<div class="card" style="text-align:center"><span class="score">${sc.ok}/${sc.n}</span><p style="margin:4px 0 0">${sc.d<sc.n?`Faltam ${sc.n-sc.d} questões.`:sc.ok>=8?'Excelente! Veja a aula só para reforçar.':sc.ok>=5?'Bom! Agora a aula, prestando atenção no que errou.':'Agora a aula vai fazer diferença. Veja com calma e depois refaça os erros no Caderno de erros.'}</p></div>`;
+  if(wrong.length)h+=`<p class="small">Errou: ${wrong.map(([,j])=>`<button class="linkbtn" data-jump="${j}" style="padding:4px 6px">questão ${j+1}</button>`).join(' ')}. Elas já estão no Caderno de erros.</p>`;
+  h+=aulaBox(a,g)+`<label class="chkline"><input type="checkbox" data-aula="${a}|${g}" ${S.aula[a+'|'+g]?'checked':''}> Assisti à aula</label>`;
+  if(sc.d<sc.n)h+=`<button class="btn ghost" data-jump="${ids.findIndex(x=>!S.ans[x])}">Voltar às questões</button>`;
+  h+=doneFoot(t,'Concluir etapa',sc.d===sc.n)+`</div>`;return h;
+ }
+ if(sc.d===0)h+=`<p class="small" style="margin-top:0">Faça as 10 questões <b>antes</b> da aula. Ao tocar numa alternativa, a correção aparece na hora.</p>`;
+ h+=topics(a,g)+qBlock()+`</div>`;return h;
+}
+function vRev(t){
+ if(!V.ids){const f=t?t.f:V.f,n=t?t.n:20;V.ids=errList(f).slice(0,n);V.mode='rev';V.picks={};V.i=0;V.fix=0}
+ const title=t?info(t).title:'Caderno de erros';
+ let h=head(title);
+ if(!V.ids.length)return h+`<h1>Nada para revisar</h1><p>Você não tem erros pendentes${t&&t.f?' nessas áreas':''}. Ótimo sinal!</p>${doneFoot(t,'Concluir etapa')}</div>`;
+ if(V.res){const n=Object.keys(V.picks).length;return h+`<div class="card" style="text-align:center"><span class="score">${V.fix}/${n}</span><p style="margin:4px 0 0">${V.fix} ${V.fix===1?'erro corrigido':'erros corrigidos'} e fora do caderno.${n-V.fix?` ${n-V.fix} continuam para a próxima revisão.`:''}</p></div>`+(n<V.ids.length?`<button class="btn ghost" data-jump="${V.ids.findIndex(x=>!(x in V.picks))}">Continuar revisando</button>`:'')+(t?doneFoot(t):`<button class="btn" data-act="close">Voltar</button>`)+`</div>`}
+ return h+`<p class="small" style="margin-top:0">Refaça sem olhar a explicação antiga. Acertou, sai do caderno.</p>`+qBlock()+`</div>`;
+}
+function vProva(t){
+ const s=S.score[t.id],f=info(t);let h=head(f.title)+`<span class="chip c${t.a}">${AR[t.a]}</span><h1 style="margin-top:8px">${esc(f.title)}</h1>`;
+ if(t.k==='prova'){const[p,g]=provaLinks(t.y,t.a);h+=`<ol style="padding-left:20px"><li>Abra a prova e faça as 30 questões <b>sem consultar</b>, marcando o tempo (cerca de 1h30). Anote as respostas num papel.</li><li>Depois abra o gabarito e confira.</li><li>Cada erro: escreva no caderno o assunto e a ideia certa em uma linha.</li><li>Volte aqui e registre quantas acertou.</li></ol><a class="btn ghost" href="${p}" target="_blank" rel="noopener">Abrir a prova (PDF)</a><a class="btn soft" href="${g}" target="_blank" rel="noopener">Abrir o gabarito (PDF)</a><p class="small">No gabarito, use a coluna do caderno da mesma cor ou do mesmo código da prova que você abriu.</p>`}
+ else h+=`<ol style="padding-left:20px"><li>Abra o simulado oficial de ${AR[t.a]} do Ensino Fundamental${t.d>'2027-01-01'?' (o mesmo da semana 1, para comparar)':''}. São 30 questões.</li><li>Faça sem consultar, como se fosse a prova.</li><li>A cada questão, marque aqui também a letra que você escolheu (a letra escrita na alternativa).</li><li>Não sabe a resposta? <b>Não chute.</b> Deixe em branco no formulário e toque em <b>Não sei</b> aqui.</li><li>No fim, toque em <b>${isDiag(t)?'Terminei':'Corrigir'}</b>.</li></ol>`+(isDiag(t)?`<div class="calm"><b>Este simulado não é prova.</b><p>Ele não reprova ninguém e não tem nota mínima. Serve só para o plano conhecer o seu ponto de partida. É normal não saber muita coisa agora: é para isso que existem as próximas semanas.</p></div>`:'')+`<a class="btn ghost" href="${SIM[t.a]}" target="_blank" rel="noopener">Abrir o simulado de ${AR[t.a]}</a><p class="small">Não precisa de conta. Ele fica no <a href="${AVA}" target="_blank" rel="noopener">AVA do CPA Digital</a>, que também tem videoaulas e o calendário da prova.</p>`;
+ if(t.k==='cpa')return h+simSheet(t)+(isDone(t)?`<button class="btn soft" data-act="score">Atualizar</button>`:'')+doneFoot(t,isDiag(t)?'Concluir':'Salvar a nota e concluir')+`</div>`;
+ const ok=s?s.ok:'',tot=s?s.tot:(t.k==='prova'?30:'');
+ h+=`<div class="card"><label for="sok"><b>Quantas acertou?</b></label><div class="num" style="margin-top:8px"><button data-step="-1" aria-label="Menos um">−</button><input id="sok" type="number" inputmode="numeric" min="0" max="120" value="${ok}" placeholder="0"><button data-step="1" aria-label="Mais um">+</button></div>`;
+ h+=t.k==='cpa'?`<label for="stot" style="display:block;margin-top:12px"><b>De quantas questões?</b></label><input id="stot" type="number" inputmode="numeric" min="1" max="120" value="${tot}" placeholder="ex.: 30" style="margin-top:8px">`:`<input id="stot" type="hidden" value="30">`;
+ if(s){const p=Math.round(s.ok/s.tot*100);h+=`<p style="margin:12px 0 0">${p>=60?'<b style="color:var(--ok)">Acima da média para passar.</b> Continue assim.':p>=50?'<b>Na linha para passar.</b> Os erros desta prova são o seu próximo estudo.':'<b style="color:var(--margin)">Abaixo de 50%.</b> Normal no começo: veja os blocos dessa área na aba Progresso.'}</p>`}
+ h+=`</div>`+(isDone(t)?`<button class="btn soft" data-act="score">Atualizar a nota</button>`:'')+doneFoot(t,'Salvar a nota e concluir')+`</div>`;return h;
+}
+const isDiag=t=>t.k==='cpa'&&t.d<'2027-01-01';
+function simCount(t){const g=GAB[t.a],m=(S.sim[t.id]||'').padEnd(30,'-');let ok=0,no=0,ns=0,bl=0;for(let i=0;i<30;i++){const c=m[i];if(c==='-')bl++;else if(c==='?')ns++;else if(c===g[i])ok++;else no++}return{ok,no,ns,bl}}
+function simOk(t){return simCount(t).ok}
+function diagOf(a){return ALLT.find(x=>isDiag(x)&&x.a===a)}
+function simSheet(t){
+ const g=GAB[t.a],m=(S.sim[t.id]||'').padEnd(30,'-'),s=S.score[t.id],shown=!!s,diag=isDiag(t),reveal=shown&&!diag,filled=[...m].filter(c=>c!=='-').length;
+ let h=`<div class="card"><b>Suas respostas</b> <span class="small">(${filled} de 30 marcadas)</span><div class="sim">`;
+ for(let i=0;i<30;i++){const c=m[i],st=reveal?(c===g[i]?' ok':' no'):'';
+  h+=`<div class="r${st}"><span class="n">${i+1}</span>${'ABCD'.split('').map(L=>`<button data-sim="${i}|${L}" class="${c===L?'on':''}${reveal&&c!==g[i]&&L===g[i]?' gab':''}" aria-label="Questão ${i+1}, letra ${L}" aria-pressed="${c===L}">${L}</button>`).join('')}<button data-sim="${i}|?" class="ns${c==='?'?' on':''}" aria-label="Questão ${i+1}, não sei" aria-pressed="${c==='?'}">Não sei</button></div>`}
+ h+=`</div>`;
+ if(shown){const k=simCount(t);
+  h+=diag?`<div class="tri"><div><b>${k.ok}</b><span>você já sabe</span></div><div><b>${30-k.ok}</b><span>vai aprender</span></div></div>`:`<div class="tri"><div><b>${k.ok}</b><span>acertou</span></div><div><b>${k.no}</b><span>errou</span></div><div><b>${k.ns+k.bl}</b><span>não sabia</span></div></div>`;
+  if(diag)h+=`<div class="calm"><b>Pronto! Valeu pela sinceridade.</b><p>Isto não é nota de prova. É só um retrato de hoje, para o plano saber por onde começar. Cada “não sei” é um assunto que você ainda vai aprender nas próximas semanas.</p><p>No fim de janeiro você refaz este mesmo simulado e compara. Por isso o app não mostra agora quais você errou: assim a comparação vale de verdade.</p></div>`;
+  else{const p=Math.round(k.ok/30*100),bad=[...g].map((c,i)=>m[i]!==c?i+1:0).filter(Boolean),d=diagOf(t.a),dk=d&&S.score[d.id]?simCount(d):null;
+   if(dk)h+=`<div class="calm"><b>${k.ok>dk.ok?`Você cresceu: de ${dk.ok} para ${k.ok} acertos!`:`No início foram ${dk.ok} acertos; agora, ${k.ok}.`}</b><p>“Não sei” no início: ${dk.ns+dk.bl}. Agora: ${k.ns+k.bl}.</p></div>`;
+   h+=`<p style="margin:6px 0 0">${p>=60?'<b style="color:var(--ok)">Acima da média para passar.</b> Continue assim.':p>=50?'<b>Na linha para passar.</b> Os erros daqui são o seu próximo estudo.':'<b style="color:var(--margin)">Abaixo de 50%.</b> Veja os blocos dessa área na aba Progresso.'}</p>`+(bad.length?`<p class="small" style="margin:8px 0 0">Errou ou não sabia: ${bad.join(', ')}. A letra certa aparece com borda verde. Abra o simulado de novo e releia essas questões com calma.</p>`:'');}
+ }
+ else h+=`<button class="btn" data-act="corrigir">${diag?'Terminei':'Corrigir'}</button>`;
+ return h+`</div>`;
+}
+function vRed(t){
+ const k=t.id;const c=S.chk[k]||{};const it=['Li o tema e os textos de apoio duas vezes','Fiz um rascunho: apresentação, dois argumentos e conclusão','Passei a limpo à mão, com letra legível, como no dia da prova','Reli procurando erros e palavras repetidas'];
+ return head('Redação')+`<span class="chip cL">Linguagens</span><h1 style="margin-top:8px">Redação: tema do Encceja ${t.y}</h1><a class="btn ghost" href="${D+TEMA[t.y]}" target="_blank" rel="noopener">Abrir o tema (PDF)</a><div class="card">${it.map((x,i)=>`<label class="chkline"><input type="checkbox" data-chk="${k}|${i}" ${c[i]?'checked':''}> ${esc(x)}</label>`).join('')}</div><p class="small">Se puder, peça para alguém ler e dizer se entendeu a sua ideia. A redação é parte da nota de Linguagens.</p>${doneFoot(t,'Escrevi a redação')}</div>`;
+}
+function vFracos(t){
+ const a=t.a,rows=BN[a].map(([n],g)=>({n,g,s:blockScore(a,g)})).filter(x=>QA[a][x.g].q.length).sort((x,y)=>(x.s.d?x.s.ok/x.s.d:-1)-(y.s.d?y.s.ok/y.s.d:-1));
+ // primeiro os blocos feitos com menos de 7 acertos; bloco nunca feito só entra se sobrar vaga, e abre o bloco original
+ const weak=[...rows.filter(x=>x.s.d&&x.s.ok<7),...rows.filter(x=>!x.s.d)].slice(0,3);
+ let h=head(info(t).title)+`<span class="chip c${a}">${AR[a]}</span><h1 style="margin-top:8px">${esc(info(t).title)}</h1><p>Os blocos de ${AR[a]} em que você acertou menos. Reveja a aula e refaça as 10 questões. A segunda rodada não muda a nota da primeira: serve para ver se aprendeu.</p>`;
+ if(!weak.length)h+=`<div class="card"><p style="margin:0"><b>Todos os blocos de ${AR[a]} com 7 ou mais acertos!</b> Use o tempo para o Caderno de erros ou para uma prova antiga.</p></div>`;
+ weak.forEach(x=>{const ids=QA[a][x.g].q.map((_,i)=>qid(a,x.g,i)),r=ids.filter(i=>i in S.r2),ro=r.filter(i=>S.r2[i]===getQ(i)[2]).length,bt=ALLT.find(y=>y.k==='bloco'&&y.a===a&&y.g===x.g);
+  h+=`<div class="card"><b>${esc(x.n)}</b><p class="small" style="margin:2px 0 8px">1ª rodada: ${x.s.d?x.s.ok+'/'+x.s.d:'ainda não fez'}${r.length?` · 2ª rodada: ${ro}/${r.length}`:''}</p>${aulaBox(a,x.g)}${!x.s.d&&bt?`<button class="btn" data-open="${bt.id}">Fazer o bloco (1ª rodada)</button>`:`<button class="btn" data-r2="${a}|${x.g}">${r.length?'Continuar':'Refazer as 10 questões'}</button>`}</div>`});
+ return h+doneFoot(t)+`</div>`;
+}
+function vR2(){
+ const[a,g]=V.r2.split('|');if(!V.ids){V.ids=QA[a][+g].q.map((_,i)=>qid(a,+g,i));V.mode='r2';V.i=Math.max(0,V.ids.findIndex(x=>!(x in S.r2)))}
+ let h=head('Segunda rodada')+`<span class="chip c${a}">${AR[a]}</span><h1 style="margin-top:8px">${esc(BN[a][+g][0])}: 2ª rodada</h1>`;
+ if(V.res){const r=V.ids.filter(i=>i in S.r2),ok=r.filter(i=>S.r2[i]===getQ(i)[2]).length,s=blockScore(a,+g);return h+`<div class="card" style="text-align:center"><span class="score">${ok}/${r.length}</span><p style="margin:4px 0 0">${s.d?`Na 1ª rodada foram ${s.ok}/${s.d}. ${ok>s.ok?'Subiu! O estudo funcionou.':'Os erros foram para o Caderno de erros.'}`:'Os erros foram para o Caderno de erros.'}</p></div><button class="btn" data-act="back2">Voltar</button></div>`}
+ return h+qBlock()+`</div>`;
+}
+function vFechar(t){const n=S.notes[t.d]||'';return head('Fechar o dia')+`<h1>Fechar o dia</h1><p>Sem olhar nada, escreva <b>três coisas que aprendeu hoje</b>. Puxar da memória fixa muito mais do que reler.</p><label for="note" class="small">Suas anotações (ficam salvas aqui)</label><textarea id="note" placeholder="1.&#10;2.&#10;3.">${esc(n)}</textarea>${doneFoot(t,'Concluir o dia')}</div>`}
+function vLivre(t){
+ let h=head(t.t)+`<h1>${esc(t.t)}</h1><p>${esc(t.x)}</p>`;
+ if(t.link)h+=`<a class="btn ghost" href="${t.link}" target="_blank" rel="noopener">Abrir o site do CPA Digital</a>`;
+ if(t.extra==='data')h+=`<div class="card"><label for="exam"><b>Data da sua prova</b></label><input id="exam" type="date" value="${S.exam}" style="margin-top:8px"><p class="small" style="margin:6px 0 0">Com a data, a tela inicial mostra quantos dias faltam.</p></div>`;
+ return h+doneFoot(t)+`</div>`;
+}
+
+/* ---------- ações ---------- */
+function markDone(t){S.done[t.id]=Date.now();save();toast('Etapa concluída ✓')}
+function nextTask(t){const day=DAYS.find(x=>x.d===t.d),nx=day.t.find(x=>!isDone(x));if(nx){openView({id:nx.id},false);return}toast(dayDone(day)?'Dia concluído! Bom trabalho.':'Etapa concluída');goBack()}
+document.addEventListener('click',e=>{
+ const tb=e.target.closest('nav.tabbar button');if(tb){tab=tb.dataset.tab;render.scrolled=0;render();scrollTo(0,0);return}
+ const o=e.target.closest('[data-open]');if(o){openView({id:o.dataset.open});return}
+ const dy=e.target.closest('[data-day]');if(dy){openView({day:dy.dataset.day});return}
+ const rv=e.target.closest('[data-rev]');if(rv&&!V){openView({id:null,f:rv.dataset.rev});return}
+ if(!V)return;
+ const t=V.id?TASK[V.id]:null;
+ const pk=e.target.closest('[data-pick]');
+ if(pk&&!pk.disabled){const id=V.ids[V.i],q=getQ(id),m=+pk.dataset.pick,ok=m===q[2];
+  if(V.mode==='b'){S.ans[id]={a:m,ok,t:Date.now()};if(!ok)S.err[id]={n:1,t:Date.now()}}
+  else if(V.mode==='r2'){S.r2[id]=m;if(!ok)S.err[id]=S.err[id]||{n:1,t:Date.now()}}
+  else{V.picks[id]=m;if(ok){delete S.err[id];S.fixed++;V.fix++}else if(S.err[id])S.err[id].n++}
+  save();drawView();const fb=$('#fb');if(fb){fb.focus({preventScroll:true});fb.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
+ const jp=e.target.closest('[data-jump]');if(jp){V.i=+jp.dataset.jump;V.res=0;V.show=1;drawView();view.scrollTop=0;return}
+ const r2=e.target.closest('[data-r2]');if(r2){openView({r2:r2.dataset.r2});return}
+ const sm=e.target.closest('[data-sim]');if(sm&&t){const[i,L]=sm.dataset.sim.split('|');const a=[...(S.sim[t.id]||'').padEnd(30,'-')];a[+i]=a[+i]===L?'-':L;S.sim[t.id]=a.join('');if(S.score[t.id]&&!isDone(t))delete S.score[t.id];else if(S.score[t.id])S.score[t.id]={ok:simOk(t),tot:30};save();const y=view.scrollTop;drawView();view.scrollTop=y;return}
+ const st=e.target.closest('[data-step]');if(st){const i=$('#sok');i.value=Math.max(0,Math.min(120,(+i.value||0)+ +st.dataset.step));return}
+ const ac=e.target.closest('[data-act]');if(!ac)return;const act=ac.dataset.act;
+ if(act==='close'){closeView();return}
+ if(act==='copy'){const ta=$('#bkcode');ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);let ok=false;try{ok=document.execCommand('copy')}catch(err){}if(!ok&&navigator.clipboard){navigator.clipboard.writeText(ta.value).then(()=>toast('Código copiado'),()=>toast('Segure o dedo no texto e escolha Copiar'))}else toast(ok?'Código copiado':'Segure o dedo no texto e escolha Copiar');return}
+ if(act==='dorestore'){try{const o=JSON.parse(b64d($('#rscode').value.trim().replace(/^CPA1:/,'')));if(typeof o!=='object'||!o||!o.done)throw 0;S=Object.assign(blank(),o);save();toast('Progresso restaurado');goBack()}catch(err){toast('Esse código não funcionou. Confira se copiou inteiro.')}return}
+ if(act==='corrigir'&&t){const n=[...(S.sim[t.id]||'')].filter(c=>c!=='-').length;if(n<30&&V.warn!==t.id){V.warn=t.id;toast(`Faltam ${30-n} respostas. Se não souber, toque em Não sei. Ou toque de novo para terminar assim.`);return}S.score[t.id]={ok:simOk(t),tot:30};save();drawView();return}
+ if(act==='qnext'){V.i++;drawView();view.scrollTop=0;return}
+ if(act==='qend'){V.res=1;drawView();view.scrollTop=0;return}
+ if(act==='back2'){goBack();return}
+ if(act==='undo'&&t){delete S.done[t.id];save();drawView();return}
+ if(act==='nexttask'&&t){nextTask(t);return}
+ if(act==='finish'||act==='score'){
+  if(t&&t.k==='cpa'){if(!S.score[t.id]){toast('Marque suas respostas e toque em Corrigir');return}S.score[t.id]={ok:simOk(t),tot:30}}
+  else if(t&&t.k==='prova'){const ok=parseInt($('#sok').value,10),tot=parseInt($('#stot').value,10);
+   if(isNaN(ok)||isNaN(tot)||tot<1||ok<0||ok>tot){toast(isNaN(tot)||tot<1?'Diga de quantas questões era o simulado':'Confira o número de acertos');return}
+   S.score[t.id]={ok,tot}}
+  if(t&&t.k==='fechar')S.notes[t.d]=$('#note').value;
+  if(t&&t.extra==='data')S.exam=$('#exam').value||S.exam;
+  if(t){if(act==='finish')markDone(t);else{save();toast('Nota atualizada')}}drawView();view.scrollTop=0;return}
+});
+document.addEventListener('change',e=>{
+ const au=e.target.dataset.aula;if(au){if(e.target.checked)S.aula[au]=1;else delete S.aula[au];save();return}
+ const ck=e.target.dataset.chk;if(ck){const[k,i]=[ck.slice(0,ck.lastIndexOf('|')),ck.slice(ck.lastIndexOf('|')+1)];S.chk[k]=S.chk[k]||{};S.chk[k][i]=e.target.checked;save();return}
+ if(e.target.id==='exam'){S.exam=e.target.value;save();return}
+ if(e.target.id==='note'&&V&&V.id){S.notes[TASK[V.id].d]=e.target.value;save()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V)goBack()});
+
+/* backup, resumo e reset */
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s)));
+function summary(){const ans=Object.values(S.ans),ok=ans.filter(r=>r.ok).length,{cur,late}=position();
+ return`Intensivão CPA: ${ALLT.filter(isDone).length} de ${ALLT.length} etapas feitas. ${ans.length} questões respondidas, ${ans.length?Math.round(ok/ans.length*100):0}% de acerto de primeira. ${Object.keys(S.err).length} erros para revisar.${cur?` Agora no dia ${fmtDM(cur.d)}${late?` (${late} ${late>1?'dias':'dia'} atrás do plano)`:''}.`:' Plano concluído!'}`+startLine()}
+function startLine(){const st=Object.keys(AR).map(a=>{const d=diagOf(a);if(!d||!S.score[d.id])return'';const k=simCount(d);return`${AR[a]} ${k.ok}/30 (não sabia ${k.ns+k.bl})`}).filter(Boolean);return st.length?` Ponto de partida: ${st.join('; ')}.`:''}
+let resetArm=0;
+document.addEventListener('click',e=>{
+ const ac=e.target.closest('[data-act]');if(!ac||V)return;const act=ac.dataset.act;
+ if(act==='backup'||act==='restore'){openView({bk:act});return}
+ if(act==='reset'){if(Date.now()-resetArm<6000){S=blank();save();resetArm=0;render();toast('Progresso apagado')}else{resetArm=Date.now();ac.textContent='Tem certeza? Toque de novo para apagar tudo';setTimeout(()=>{if(ac.isConnected)ac.textContent='Apagar todo o progresso'},6000)}}
+});
+render();
+})();
+</script>
+<div id="inst" role="dialog" aria-label="Instalar o app"><span>Instale o app no celular: fica com ícone e funciona sem internet.</span><button class="y" id="instY">Instalar</button><button class="n" id="instN" aria-label="Agora não">✕</button></div>
+<script>
+// versão instalável (GitHub Pages): modo sem internet, pedido para o celular não apagar o progresso, botão de instalar
+(function(){
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(127.0.0.1|localhost)$/.test(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ let ev=null;const box=document.getElementById('inst');
+ const standalone=matchMedia('(display-mode: standalone)').matches;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!standalone&&!sessionStorage.getItem('instN'))box.classList.add('on')});
+ document.getElementById('instY').onclick=async()=>{box.classList.remove('on');if(!ev)return;ev.prompt();try{await ev.userChoice}catch(e){}ev=null};
+ document.getElementById('instN').onclick=()=>{box.classList.remove('on');sessionStorage.setItem('instN','1')};
+ addEventListener('appinstalled',()=>box.classList.remove('on'));
+})();
+</script>
+</body>
+</html>
